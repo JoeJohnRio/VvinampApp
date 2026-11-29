@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.home.library.detailplaylist.editplaylist
+import com.example.vvinamp.util.takesMouseDrag
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.clickable
@@ -109,7 +110,7 @@ fun LazyItemScope.ItemPlaylistTrackEdit(
         Spacer(Modifier.width(12.dp))
 
         Icon(
-            modifier = draggableHandle.clickable(
+            modifier = draggableHandle.takesMouseDrag().clickable(
                 onClick = {
                     onEvent(PlaylistEditUiEvent.OnClickPlayTrack(trackId = track.id))
                 }

@@ -35,35 +35,42 @@
             if (input && input.tagName === 'TEXTAREA' && e.composedPath().indexOf(input) < 0) e.preventDefault();
         }, true);
 
-        // Compose for web scrolls with the wheel and trackpad, but a mouse drag does nothing. So once a
-        // left-button press moves a few pixels, its moves are re-sent as wheel scrolling (the same path a
-        // two-finger trackpad swipe takes), so click-and-drag scrolls lists, carousels and the player.
-        // Presses and releases are left alone: Compose ignores synthetic pointer events in desktop
-        // Chrome, so replaying them broke every click. The wheel keeps the button held, and Compose
-        // treats a scrolled press as a scroll, not a tap.
+        // Compose for web scrolls with the wheel and trackpad, but a mouse drag does nothing. So while the
+        // left button is held on the app, its moves are kept from Compose, and once they pass a few pixels
+        // they're re-sent as wheel scrolling (the same path a two-finger swipe takes): click-and-drag
+        // scrolls lists, carousels and the player, and pulling down at the top of the player closes it.
+        // All the moves are held back, not just the first few pixels: those were enough for the player
+        // sheet to start its own drag, which then swallowed the scrolling and blocked closing.
+        // Presses and releases always reach Compose, which ignores synthetic ones, so clicks stay real.
+        // A press on a control marked takesMouseDrag (the seek bar, reorder handles) is left as a real drag.
         (function () {
             var DRAG_START_PX = 6;
-            var press = null; // { target, start, lastX, lastY, dragging }
+            var press = null; // { target, pointerId, startX, startY, lastX, lastY, dragging }
             window.addEventListener('pointerdown', function (e) {
                 press = null;
+                window.vvTakesMouseDrag = false;
                 if (!e.isTrusted || e.pointerType !== 'mouse' || e.button !== 0) return;
-                if (e.composedPath()[0].tagName !== 'CANVAS') return;
-                press = { target: e.composedPath()[0], start: e, lastX: e.clientX, lastY: e.clientY, dragging: false };
+                var target = e.composedPath()[0];
+                if (target.tagName !== 'CANVAS') return;
+                press = {
+                    target: target, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+                    lastX: e.clientX, lastY: e.clientY, dragging: false
+                };
             }, true);
             window.addEventListener('pointermove', function (e) {
-                if (!press || !e.isTrusted || e.pointerId !== press.start.pointerId) return;
-                if (!(e.buttons & 1)) { press = null; return; }
+                if (!press || !e.isTrusted || e.pointerId !== press.pointerId) return;
+                if (window.vvTakesMouseDrag || !(e.buttons & 1)) { press = null; return; }
+                e.stopImmediatePropagation();
                 if (!press.dragging) {
-                    var dx0 = e.clientX - press.start.clientX, dy0 = e.clientY - press.start.clientY;
+                    var dx0 = e.clientX - press.startX, dy0 = e.clientY - press.startY;
                     if (dx0 * dx0 + dy0 * dy0 < DRAG_START_PX * DRAG_START_PX) return;
                     press.dragging = true;
                 }
-                e.stopImmediatePropagation();
+                // Sent where the press started, so the list under it scrolls even when the pointer leaves it.
                 // Dragging content up scrolls down, like a finger, so the wheel delta is the opposite of the move.
                 press.target.dispatchEvent(new WheelEvent('wheel', {
                     bubbles: true, cancelable: true, composed: true,
-                    clientX: press.start.clientX, clientY: press.start.clientY,
-                    screenX: press.start.screenX, screenY: press.start.screenY, buttons: 1,
+                    clientX: press.startX, clientY: press.startY,
                     deltaX: press.lastX - e.clientX, deltaY: press.lastY - e.clientY, deltaMode: 0
                 }));
                 press.lastX = e.clientX;

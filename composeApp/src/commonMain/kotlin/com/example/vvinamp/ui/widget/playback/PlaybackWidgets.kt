@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.widget.playback
 
+import com.example.vvinamp.util.takesMouseDrag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -54,7 +55,7 @@ fun PlayerSeekBar(
             value = value,
             onValueChange = onValueChange,
             onValueChangeFinished = onValueChangeFinished,
-            modifier = modifier.extendedByThumb(),
+            modifier = modifier.extendedByThumb().takesMouseDrag(),
             enabled = enabled,
             thumb = {
                 Box(

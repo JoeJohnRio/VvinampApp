@@ -94,6 +94,8 @@ fun PlayerSheet(
 
     val scrollState = rememberScrollState()
     var wasAtTopWhenGestureStarted by remember { mutableStateOf(true) }
+    // True while a wheel or trackpad pull is closing the player (see the Scroll handling below).
+    var closingByPull by remember { mutableStateOf(false) }
 
     BackHandler(enabled = state.targetValue == BottomSheetState.EXPANDED) {
         // When the back button is pressed, animate the sheet to collapsed
@@ -229,10 +231,19 @@ fun PlayerSheet(
                         lastEventMs = change.uptimeMillis
                         val dy = change.scrollDelta.y // pixels on web; negative means pulling down
                         if (startedAtTop && dy < 0) {
+                            // The whole pull belongs to closing, so the content and a button under the pointer
+                            // don't react to it as well.
+                            change.consume()
                             pulled -= dy
-                            if (pulled > 150f) {
-                                startedAtTop = false
-                                scope.launch { state.animateTo(BottomSheetState.COLLAPSED) }
+                            if (pulled > 150f && !closingByPull) {
+                                closingByPull = true
+                                scope.launch {
+                                    try {
+                                        state.animateTo(BottomSheetState.COLLAPSED)
+                                    } finally {
+                                        closingByPull = false
+                                    }
+                                }
                             }
                         } else if (dy > 0) {
                             pulled = 0f
@@ -242,7 +253,11 @@ fun PlayerSheet(
             }
             .anchoredDraggable(
                 state = state,
-                orientation = Orientation.Vertical
+                orientation = Orientation.Vertical,
+                // By default a press grabs the sheet while it animates, so a finger can catch it. On web a
+                // click-and-drag pull is still holding the mouse button when the close starts, so the sheet
+                // grabbed that press, cancelled the close and settled back open.
+                startDragImmediately = state.isAnimationRunning && !closingByPull
             )
             .clip(RoundedCornerShape(32.dp))
     ) {
