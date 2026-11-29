@@ -187,8 +187,9 @@ fun AlbumContent(
                         )
                 }
 
+                // Room for the mini player and bottom bar, so the last song can scroll above them.
                 item {
-                    Spacer(Modifier.height(1000.dp).fillMaxWidth())
+                    Spacer(Modifier.height(100.dp + innerPadding.calculateBottomPadding()).fillMaxWidth())
                 }
             }
 
