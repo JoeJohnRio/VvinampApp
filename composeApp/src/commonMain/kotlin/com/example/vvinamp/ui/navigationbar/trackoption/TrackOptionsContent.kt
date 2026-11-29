@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.navigationbar.trackoption
+import androidx.compose.foundation.layout.navigationBarsPadding
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -31,6 +32,7 @@ fun TrackOptionsContent(
     onEvent: (TrackOptionsUiEvent) -> Unit,
     canGoToAlbum: Boolean = true,
     canGoToArtist: Boolean = true,
+    showSleepTimer: Boolean = true,
 ) {
     Column {
         ImageVectorWithTextOnly(
@@ -64,10 +66,16 @@ fun TrackOptionsContent(
             ) { onEvent(TrackOptionsUiEvent.OnGoToArtistClick) }
         }
 
-        ImageVectorWithTextOnly(
-            imageVector = Icons.Default.Timer,
-            text = "Sleep timer"
-        ) { onEvent(TrackOptionsUiEvent.OnSleepTimerClick) }
+        // The sleep timer stops what's playing, so it's only offered for the song in the player.
+        if (showSleepTimer) {
+            ImageVectorWithTextOnly(
+                imageVector = Icons.Default.Timer,
+                text = "Sleep timer"
+            ) { onEvent(TrackOptionsUiEvent.OnSleepTimerClick) }
+        }
+
+        // Keeps the last option clear of the screen's bottom edge.
+        Spacer(Modifier.height(24.dp).navigationBarsPadding())
     }
 }
 

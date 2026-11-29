@@ -213,7 +213,7 @@ actual class PlaybackViewModel(
                 if (event.isShow) showCreatePlaylistOptionSheet() else hideCreatePlaylistOptionSheet()
             }
             is PlaybackUiEvent.ToggleTrackOptionSheet -> {
-                if (event.isShow) showTrackOptionSheet() else hideTrackOptionSheet()
+                if (event.isShow) showTrackOptionSheet(event.track) else hideTrackOptionSheet()
             }
             is PlaybackUiEvent.OnSleepTimerSelected -> {
                 setSleepTimer(event.option)
@@ -287,12 +287,12 @@ actual class PlaybackViewModel(
         _uiState.update { it.copy(isCreatePlaylistOptionSheet = false) }
     }
 
-    fun showTrackOptionSheet() {
-        _uiState.update { it.copy(isTrackOptionSheet = true) }
+    fun showTrackOptionSheet(track: TrackDomain? = null) {
+        _uiState.update { it.copy(isTrackOptionSheet = true, optionsTrack = track) }
     }
 
     fun hideTrackOptionSheet() {
-        _uiState.update { it.copy(isTrackOptionSheet = false) }
+        _uiState.update { it.copy(isTrackOptionSheet = false, optionsTrack = null) }
     }
 
     private fun playYoutube(track: TrackDomain) {

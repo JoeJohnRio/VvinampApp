@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.home.album
 
+import com.example.domain.entity.song.TrackDomain
 import com.example.vvinamp.util.ShareTarget
 import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.playback.PlayingFrom
@@ -73,6 +74,22 @@ fun AlbumScreen(
                         )
                     )
                 },
+                // Opens the same options sheet as the player's ⋮, for this song.
+                onSongMoreClick = { song ->
+                    val album = uiState.album
+                    val track = TrackDomain(
+                        id = song.id,
+                        artistName = song.artistName,
+                        albumCoverUrl = song.albumCover.ifBlank { album?.coverArt.orEmpty() },
+                        title = song.title,
+                        duration = song.duration,
+                        streamCount = 0,
+                        explicit = false,
+                        releaseDate = album?.releaseDate.orEmpty(),
+                        albumId = album?.id
+                    )
+                    playbackViewModel.onEvent(PlaybackUiEvent.ToggleTrackOptionSheet(isShow = true, track = track))
+                },
             )
         }
     )
@@ -84,7 +101,8 @@ fun AlbumContent(
     bottomNavRouter: BottomNavRouter,
     viewModel: AlbumViewModel,
     onSongClick: (SimplifiedTrackDomain) -> Unit,
-    playbackUiState: PlaybackUiState = PlaybackUiState()
+    playbackUiState: PlaybackUiState = PlaybackUiState(),
+    onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {}
 ) {
     val scrollState = rememberLazyListState()
     val headerHeightPx = with(LocalDensity.current) { 400.dp.toPx() }
@@ -183,8 +201,9 @@ fun AlbumContent(
                     AlbumSongsComponent(
                         uiState,
                         onSongClick,
-                        playbackUiState = playbackUiState
-                        )
+                        playbackUiState = playbackUiState,
+                        onSongMoreClick = onSongMoreClick
+                    )
                 }
 
                 // Room for the mini player and bottom bar, so the last song can scroll above them.

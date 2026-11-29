@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.util.shareTarget
+import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.player.shareCurrentSong
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -222,7 +224,7 @@ fun MainScreenContainer(
             playbackViewModel.onEvent(it)
         },
         onTrackOptionsEvent = { event ->
-            val track = playbackUiState.currentTrack
+            val track = playbackUiState.optionsTrack ?: playbackUiState.currentTrack
             when (event) {
                 TrackOptionsUiEvent.OnGoToAlbumClick -> track?.albumId?.let { id ->
                     openFromPlayer { bottomNavRouter.navigateToAlbum(id) }
@@ -239,8 +241,11 @@ fun MainScreenContainer(
                     playbackViewModel.onEvent(PlaybackUiEvent.ToggleTrackOptionSheet(false))
                     addToPlaylistViewModel.open(it)
                 }
-                // shortcut: sharing from here isn't built yet.
-                TrackOptionsUiEvent.OnShareClick -> shareCurrentSong(playbackUiState)
+                TrackOptionsUiEvent.OnShareClick -> if (playbackUiState.optionsTrack != null) {
+                    track?.shareTarget(youtubeVideoId = null)?.let { share(it) }
+                } else {
+                    shareCurrentSong(playbackUiState)
+                }
                 else -> playbackViewModel.onEventTrackOptions(event)
             }
         },

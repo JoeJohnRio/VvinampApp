@@ -201,7 +201,7 @@ constructor(
 
             is PlaybackUiEvent.ToggleTrackOptionSheet -> {
                 if (event.isShow) {
-                    showTrackOptionSheet()
+                    showTrackOptionSheet(event.track)
                 } else {
                     hideTrackOptionSheet()
                 }
@@ -534,20 +534,12 @@ constructor(
         }
     }
 
-    fun showTrackOptionSheet() {
-        _uiState.update {
-            it.copy(
-                isTrackOptionSheet = true
-            )
-        }
+    fun showTrackOptionSheet(track: TrackDomain? = null) {
+        _uiState.update { it.copy(isTrackOptionSheet = true, optionsTrack = track) }
     }
 
     fun hideTrackOptionSheet() {
-        _uiState.update {
-            it.copy(
-                isTrackOptionSheet = false
-            )
-        }
+        _uiState.update { it.copy(isTrackOptionSheet = false, optionsTrack = null) }
     }
 
     actual fun isPlaying(): Boolean = _mediaController.value?.isPlaying == true

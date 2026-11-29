@@ -72,6 +72,9 @@ fun TrackOptionBottomSheetComponent(
     onEvent: (TrackOptionsUiEvent) -> Unit,
     uiState: PlaybackUiState
 ) {
+    // A song opened from a list, or else the one playing.
+    val track = uiState.optionsTrack ?: uiState.currentTrack
+    val fromList = uiState.optionsTrack != null
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -82,7 +85,7 @@ fun TrackOptionBottomSheetComponent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
-                model = uiState.currentTrack?.albumCoverUrl,
+                model = track?.albumCoverUrl,
                 contentDescription = null,
                 placeholder = previewSafePainter(Res.drawable.bg_image),
                 contentScale = ContentScale.Crop,
@@ -98,7 +101,7 @@ fun TrackOptionBottomSheetComponent(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = uiState.currentTrack?.title.orErrorNoText(),
+                    text = track?.title.orErrorNoText(),
                     style = TSDisplayMediumWhite().copy(
                         color = MaterialTheme.colorScheme.inversePrimary
                     )
@@ -107,8 +110,8 @@ fun TrackOptionBottomSheetComponent(
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = "${uiState.currentTrack?.artistName.orErrorNoText()} • " +
-                            "${uiState.currentTrack?.title.orErrorNoText()}",
+                    text = "${track?.artistName.orErrorNoText()} • " +
+                            "${track?.title.orErrorNoText()}",
                     style = TSLabelMediumWhite().copy(
                         color = MaterialTheme.colorScheme.surfaceBright,
                         fontSize = 11.sp
@@ -126,8 +129,10 @@ fun TrackOptionBottomSheetComponent(
 
         TrackOptionsContent(
             onEvent = onEvent,
-            canGoToAlbum = uiState.currentTrack?.albumId != null,
-            canGoToArtist = uiState.currentTrack?.artistId != null
+            // From the album page there's no point going to the album.
+            canGoToAlbum = !fromList && track?.albumId != null,
+            canGoToArtist = track?.artistId != null,
+            showSleepTimer = !fromList
         )
     }
 }

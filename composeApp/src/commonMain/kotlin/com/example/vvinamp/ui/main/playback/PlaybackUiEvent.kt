@@ -28,7 +28,8 @@ sealed class PlaybackUiEvent {
     data class AddToQueue(val trackIds: List<String>) : PlaybackUiEvent()
     data class OnYoutubeTrackClicked(val track: TrackDomain) : PlaybackUiEvent()
     data class ToggleCreatePlaylistOptionSheet(val isShow: Boolean) : PlaybackUiEvent()
-    data class ToggleTrackOptionSheet(val isShow: Boolean) : PlaybackUiEvent()
+    // With a track, the options sheet is about that song from a list instead of the one playing.
+    data class ToggleTrackOptionSheet(val isShow: Boolean, val track: TrackDomain? = null) : PlaybackUiEvent()
     data class OnSleepTimerSelected(val option: SleepTimerOption) : PlaybackUiEvent()
     data class OnEmbedPlayingChanged(val isPlaying: Boolean) : PlaybackUiEvent()
     data object OnEmbedEnded : PlaybackUiEvent()

@@ -36,7 +36,8 @@ import com.example.vvinamp.util.toMinutes
 fun AlbumSongsComponent(
     uiState: AlbumUiState,
     onSongClick: (SimplifiedTrackDomain) -> Unit,
-    playbackUiState: PlaybackUiState = PlaybackUiState()
+    playbackUiState: PlaybackUiState = PlaybackUiState(),
+    onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -44,7 +45,7 @@ fun AlbumSongsComponent(
     ) {
         Spacer(Modifier.height(32.dp))
 
-        ListSongsComponent(uiState.tracks, onSongClick, playbackUiState)
+        ListSongsComponent(uiState.tracks, onSongClick, playbackUiState, onSongMoreClick)
 
         Spacer(Modifier.height(16.dp))
 
@@ -61,7 +62,8 @@ fun AlbumSongsComponent(
 fun ListSongsComponent(
     tracks: List<SimplifiedTrackDomain>,
     onSongClick: (SimplifiedTrackDomain) -> Unit,
-    playbackUiState: PlaybackUiState
+    playbackUiState: PlaybackUiState,
+    onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {}
 ) {
     tracks.forEach { track ->
         val isCurrentTrackPlayed = playbackUiState.currentTrack?.id == track.id
@@ -107,14 +109,12 @@ fun ListSongsComponent(
 
 
             IconButton(
-                onClick = {
-                    //add to liked song
-                },
+                onClick = { onSongMoreClick(track) },
                 modifier = Modifier.size(24.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.MoreVert,
-                    contentDescription = "",
+                    contentDescription = "More options",
                     tint = MaterialTheme.colorScheme.inversePrimary,
                     modifier = Modifier.size(24.dp)
                 )

@@ -17,6 +17,8 @@ data class PlaybackUiState(
     val dominantColor: Color = Color.Unspecified,
     val isCreatePlaylistOptionSheet: Boolean = false,
     val isTrackOptionSheet: Boolean = false,
+    // The song the options sheet is about when opened from a list; null means the song that's playing.
+    val optionsTrack: TrackDomain? = null,
     val isSleepTimerSheetVisible: Boolean = false,
     val activeSleepTimer: SleepTimerOption? = null,
     val isDownloading: Boolean = false,
