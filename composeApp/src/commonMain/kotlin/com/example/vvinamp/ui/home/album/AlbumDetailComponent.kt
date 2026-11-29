@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.home.album
+import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -115,10 +116,10 @@ fun AlbumDetailComponent(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            IconButton(onClick = { /* Open Menu */ }) {
+            IconButton(onClick = { showToast("Coming soon") }) {
                 Icon(
                     imageVector = Icons.Default.ArrowCircleDown,
-                    contentDescription = "More",
+                    contentDescription = "Download",
                     tint = MaterialTheme.colorScheme.outline,
                 )
             }
