@@ -1,4 +1,13 @@
 package com.example.vvinamp.ui.home.library
+import vvinampapp.composeapp.generated.resources.bg_image
+import vvinampapp.composeapp.generated.resources.Res
+import com.example.vvinamp.util.preview.previewSafePainter
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import com.example.domain.entity.artist.ArtistProfileDomain
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -79,6 +88,47 @@ fun LibraryItem(
                     )
                 )
             }
+        }
+    }
+}
+
+// A followed artist in the Library: round photo, name, and "Artist", like Spotify's list.
+@Composable
+fun LibraryArtistItem(
+    artist: ArtistProfileDomain,
+    onClick: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(artist.id) },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = artist.profileImage,
+            contentDescription = null,
+            placeholder = previewSafePainter(Res.drawable.bg_image),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(PaddingSizeUtil.LibraryItemSize)
+                .clip(CircleShape)
+        )
+
+        Spacer(Modifier.width(12.dp))
+
+        Column {
+            Text(
+                text = artist.name,
+                style = TSDisplayMediumWhite().copy(fontSize = 15.sp)
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Artist",
+                style = TSDisplayMediumWhite().copy(
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.surfaceBright
+                )
+            )
         }
     }
 }

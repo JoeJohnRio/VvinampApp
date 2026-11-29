@@ -1,6 +1,7 @@
 @file:JvmName("AndroidViewModelModuleKt")
 package com.example.vvinamp.di
 
+import com.example.vvinamp.ui.home.artist.FollowViewModel
 import com.example.vvinamp.ui.main.player.AddToPlaylistViewModel
 import com.example.vvinamp.ui.auth.viewmodel.AuthViewModel
 import com.example.vvinamp.ui.home.HomeViewModel
@@ -30,6 +31,7 @@ val commonViewModelModule = module {
     viewModelOf(::MainViewModel)
     // One instance app-wide, like the player's, so any screen can open the picker MainScreenContainer shows.
     singleOf(::AddToPlaylistViewModel)
+    single { FollowViewModel(get()) }
     viewModelOf(::SearchViewModel)
     viewModelOf(::SettingsViewModel)
 }

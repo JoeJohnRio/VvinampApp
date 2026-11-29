@@ -11,5 +11,6 @@ data class ArtistUiState(
     val artistProfile: ArtistProfileDomain? = null,
     val topSongs: TopSongsDomain? = null,
     val topReleases: TopReleasesDomain? = null,
+    val isFollowed: Boolean = false,
     val dominantColor: Color = Color.Unspecified
 )

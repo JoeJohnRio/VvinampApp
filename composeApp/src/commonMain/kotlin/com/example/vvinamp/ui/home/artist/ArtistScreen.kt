@@ -47,6 +47,7 @@ import com.example.vvinamp.util.preview.PreviewTheme
 fun ArtistScreen(
     artistViewModel: ArtistViewModel = koinViewModel(),
     playbackViewModel: PlaybackViewModel = koinInject(),
+    followViewModel: FollowViewModel = koinInject(),
     artistId: String,
     onBackClick: () -> Unit,
     bottomNavRouter: BottomNavRouter
@@ -59,6 +60,12 @@ fun ArtistScreen(
         artistViewModel.getArtistScreenData(artistId)
     }
 
+    // The page's data says whether the user follows this artist; the shared follow state takes it from there.
+    val following by followViewModel.following.collectAsStateWithLifecycle()
+    LaunchedEffect(artistUiState.artistProfile?.id, artistUiState.isFollowed) {
+        artistUiState.artistProfile?.id?.let { followViewModel.setKnown(it, artistUiState.isFollowed) }
+    }
+
     ScreenWrapper(
         isLoading = artistUiState.isLoading,
         error = artistUiState.error,
@@ -68,6 +75,8 @@ fun ArtistScreen(
                     uiState = artistUiState,
                     playbackUiState = playbackUiState,
                     artistProfile = it,
+                    isFollowing = following[it.id] ?: artistUiState.isFollowed,
+                    onFollowClick = { followViewModel.toggle(it.id) },
                     topSongs = artistUiState.topSongs,
                     topReleases = artistUiState.topReleases,
                     onBackClick = onBackClick,
@@ -133,7 +142,9 @@ fun ArtistProfileContent(
     onTrackClicked: (TrackDomain) -> Unit,
     onPlayClick: () -> Unit = {},
     onShuffleClick: () -> Unit = {},
-    playbackUiState: PlaybackUiState = PlaybackUiState()
+    playbackUiState: PlaybackUiState = PlaybackUiState(),
+    isFollowing: Boolean = false,
+    onFollowClick: () -> Unit = {}
 ) {
     val scrollState = rememberLazyListState()
     val headerHeightPx = with(LocalDensity.current) { 400.dp.toPx() }
@@ -227,8 +238,8 @@ fun ArtistProfileContent(
                 item {
                     ArtistActionsRow(
                         artistProfile = artistProfile,
-                        isFollowing = true,
-                        onFollowClick = { /* Handle follow click */ },
+                        isFollowing = isFollowing,
+                        onFollowClick = onFollowClick,
                         onPlayClick = onPlayClick,
                         onShuffleClick = onShuffleClick
                     )

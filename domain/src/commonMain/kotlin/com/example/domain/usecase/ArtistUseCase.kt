@@ -6,6 +6,8 @@ import com.example.domain.repository.ArtistRepository
 import com.example.domain.repository.AuthRepository
 class ArtistUseCase(
     val getArtistScreenData: GetArtistScreenDataUseCase,
+    // shortcut: the follow calls go straight to the repository instead of a use case class each.
+    val follows: ArtistRepository,
 )
 
 class GetArtistScreenDataUseCase(

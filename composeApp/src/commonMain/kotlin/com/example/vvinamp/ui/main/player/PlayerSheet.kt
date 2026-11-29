@@ -99,6 +99,8 @@ fun PlayerSheet(
     onOpenArtist: (String) -> Unit = {},
     onOpenSource: (PlayingFrom) -> Unit = {},
     onAddToPlaylist: () -> Unit = {},
+    isFollowingArtist: Boolean? = null,
+    onFollowArtist: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val entranceOffset = remember { Animatable(0f) }
@@ -310,7 +312,9 @@ fun PlayerSheet(
             onOpenArtist = onOpenArtist,
             onOpenSource = onOpenSource,
             isExpanded = state.targetValue == BottomSheetState.EXPANDED,
-            onAddToPlaylist = onAddToPlaylist
+            onAddToPlaylist = onAddToPlaylist,
+            isFollowingArtist = isFollowingArtist,
+            onFollowArtist = onFollowArtist
         )
     }
 }
@@ -326,7 +330,9 @@ fun PlayerSheetContent(
     onOpenArtist: (String) -> Unit = {},
     onOpenSource: (PlayingFrom) -> Unit = {},
     isExpanded: Boolean = true,
-    onAddToPlaylist: () -> Unit = {}
+    onAddToPlaylist: () -> Unit = {},
+    isFollowingArtist: Boolean? = null,
+    onFollowArtist: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -412,7 +418,9 @@ fun PlayerSheetContent(
 
         AboutArtistSolidColoredDesc(
             uiState = uiState,
-            onOpenArtist = onOpenArtist
+            onOpenArtist = onOpenArtist,
+            isFollowingArtist = isFollowingArtist,
+            onFollowArtist = onFollowArtist
         )
 
         Spacer(modifier = Modifier.height(50.dp))

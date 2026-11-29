@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.ui.home.artist.FollowViewModel
 import org.koin.compose.koinInject
 import com.example.vvinamp.util.shareTarget
 import com.example.vvinamp.util.share
@@ -84,6 +85,12 @@ fun MainScreenContainer(
     val isButtonNav = with(density) {
         bottomPadding > 24.dp // Usually gesture bars are ~16dp-20dp, buttons are ~48dp+
     }
+
+    // The playing song's artist, for Follow on the player's artist card.
+    val followViewModel: FollowViewModel = koinInject()
+    val following by followViewModel.following.collectAsStateWithLifecycle()
+    val playingArtistId = playbackUiState.currentTrack?.artistId
+    LaunchedEffect(playingArtistId) { playingArtistId?.let { followViewModel.load(it) } }
 
     val embedId = playbackUiState.youtubeEmbedId
     val isPlayerExpanded = playerState.targetValue == BottomSheetState.EXPANDED
@@ -208,6 +215,8 @@ fun MainScreenContainer(
             playbackViewModel.onEvent(event)
         },
         onOpenArtist = { artistId -> openFromPlayer { bottomNavRouter.navigateToArtistPage(artistId) } },
+        isFollowingArtist = playingArtistId?.let { following[it] },
+        onFollowArtist = { playingArtistId?.let { followViewModel.toggle(it) } },
         onOpenSource = { source ->
             val id = source.id ?: return@PlayerSheet
             when (source.label) {

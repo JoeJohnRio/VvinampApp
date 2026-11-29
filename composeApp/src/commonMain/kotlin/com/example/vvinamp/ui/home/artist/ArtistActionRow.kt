@@ -88,6 +88,7 @@ fun ArtistActionsRow(
 
             ButtonVariableOutlined(
                 text = if (isFollowing) "Following" else "Follow",
+                onClick = onFollowClick,
                 buttonHeight = 30.dp,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 shape = RoundedCornerShape(4.dp),

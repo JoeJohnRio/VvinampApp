@@ -80,6 +80,15 @@ class LibraryViewModelTest {
     }
 
     @Test
+    fun `tapping the selected category again goes back to All`() = runTest(testDispatcher) {
+        viewModel.onEvent(LibraryUiEvent.onLibraryCategoryClicked(LibraryCategory.ARTIST))
+        assertEquals(LibraryCategory.ARTIST, viewModel.uiState.value.libraryCategory)
+
+        viewModel.onEvent(LibraryUiEvent.onLibraryCategoryClicked(LibraryCategory.ARTIST))
+        assertEquals(LibraryCategory.ALL, viewModel.uiState.value.libraryCategory)
+    }
+
+    @Test
     fun `onLibraryViewModesClicked toggles grid mode`() = runTest(testDispatcher) {
         viewModel.uiState.test {
             assertFalse(awaitItem().isLibraryViewModeGrid)

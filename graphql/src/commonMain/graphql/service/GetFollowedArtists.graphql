@@ -1,0 +1,10 @@
+query GetFollowedArtists {
+    getFollowedArtists {
+        id
+        name
+        bio
+        profileImage
+        verified
+        monthlyListeners
+    }
+}

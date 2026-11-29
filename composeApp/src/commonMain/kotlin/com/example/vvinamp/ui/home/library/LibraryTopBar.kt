@@ -29,7 +29,10 @@ import com.example.vvinamp.util.preview.PreviewTheme
 
 
 @Composable
-fun LibraryTopBar(onEvent: (LibraryUiEvent) -> Unit) {
+fun LibraryTopBar(
+    onEvent: (LibraryUiEvent) -> Unit,
+    selected: LibraryCategory = LibraryCategory.ALL
+) {
     Column(
         modifier = Modifier
             .background(color = MaterialTheme.colorScheme.background)
@@ -77,8 +80,10 @@ fun LibraryTopBar(onEvent: (LibraryUiEvent) -> Unit) {
             textColorClicked = MaterialTheme.colorScheme.onPrimary,
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             containerColorClicked = MaterialTheme.colorScheme.primary,
-            onClick = { gender ->
-                onEvent(LibraryUiEvent.onLibraryCategoryClicked(gender.toLibraryCategory()))
+            // Driven by the view model; "" matches no chip, so none is highlighted for All.
+            selectedButton = if (selected == LibraryCategory.ALL) "" else selected.displayName,
+            onClick = { category ->
+                onEvent(LibraryUiEvent.onLibraryCategoryClicked(category.toLibraryCategory()))
             }
         )
     }

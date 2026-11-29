@@ -1,0 +1,7 @@
+mutation FollowArtist($artistId: ID!) {
+    followArtist(artistId: $artistId)
+}
+
+mutation UnfollowArtist($artistId: ID!) {
+    unfollowArtist(artistId: $artistId)
+}

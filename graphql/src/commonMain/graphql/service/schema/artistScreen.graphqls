@@ -2,6 +2,7 @@ type ArtistScreenData {
   artistProfile: Artist
   topSongs: TopSongsResult
   topReleases: TopReleasesResult
+  isFollowed: Boolean!
 }
 
 type TopSongsResult {
@@ -18,4 +19,10 @@ type TopReleasesResult {
 
 extend type Query {
   getArtistScreenData(artistId: ID!): ArtistScreenData!
+  getFollowedArtists: [Artist!]!
+}
+
+extend type Mutation {
+  followArtist(artistId: ID!): Boolean!
+  unfollowArtist(artistId: ID!): Boolean!
 }

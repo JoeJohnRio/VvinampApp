@@ -58,7 +58,10 @@ fun resolveArtistImageUrl(track: TrackDomain?): String {
 @Composable
 fun AboutArtistSolidColoredDesc(
     uiState: PlaybackUiState,
-    onOpenArtist: (String) -> Unit = {}
+    onOpenArtist: (String) -> Unit = {},
+    // Null hides Follow: the app doesn't know this song's artist, or hasn't heard back yet.
+    isFollowingArtist: Boolean? = null,
+    onFollowArtist: () -> Unit = {}
 ) {
     val currentTrack = uiState.currentTrack
     val artistImageUrl = resolveArtistImageUrl(currentTrack)
@@ -76,12 +79,16 @@ fun AboutArtistSolidColoredDesc(
             fallbackImageUrl = fallbackImageUrl
         )
 
-        ArtistAboutDetail(currentTrack)
+        ArtistAboutDetail(currentTrack, isFollowingArtist, onFollowArtist)
     }
 }
 
 @Composable
-fun ArtistAboutDetail(currentTrack: TrackDomain?) {
+fun ArtistAboutDetail(
+    currentTrack: TrackDomain?,
+    isFollowingArtist: Boolean? = null,
+    onFollowArtist: () -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,15 +134,18 @@ fun ArtistAboutDetail(currentTrack: TrackDomain?) {
                 )
             }
 
-            ButtonVariableOutlined(
-                modifier = Modifier
-                    .height(30.dp)
-                    .align(Alignment.TopEnd),
-                text = "Follow",
-                textStyle = TSDisplayMediumWhite().copy(
-                    fontSize = 12.sp
+            if (isFollowingArtist != null) {
+                ButtonVariableOutlined(
+                    modifier = Modifier
+                        .height(30.dp)
+                        .align(Alignment.TopEnd),
+                    text = if (isFollowingArtist) "Following" else "Follow",
+                    onClick = onFollowArtist,
+                    textStyle = TSDisplayMediumWhite().copy(
+                        fontSize = 12.sp
+                    )
                 )
-            )
+            }
         }
 
         Spacer(Modifier.height(16.dp))

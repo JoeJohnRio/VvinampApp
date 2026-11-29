@@ -42,7 +42,8 @@ class ArtistViewModelTest {
 
         fakeRepository = FakeArtistRepository()
         val artistUseCase = ArtistUseCase(
-            getArtistScreenData = GetArtistScreenDataUseCase(fakeRepository)
+            getArtistScreenData = GetArtistScreenDataUseCase(fakeRepository),
+            follows = fakeRepository
         )
         viewModel = ArtistViewModel(artistUseCase)
     }

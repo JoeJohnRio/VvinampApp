@@ -1,5 +1,6 @@
 package com.example.data.api.artist
 
+import com.example.graphql.GetFollowedArtistsQuery
 import com.example.domain.entity.artist.ArtistProfileDomain
 import com.example.domain.entity.artist.ArtistScreenDomain
 import com.example.domain.entity.song.SimplifiedAlbumDomain
@@ -13,6 +14,18 @@ fun GetArtistScreenDataQuery.GetArtistScreenData.toDomain(): ArtistScreenDomain 
         artistProfile = artistProfile?.toDomain(),
         topSongs = topSongs?.toDomain(),
         topReleases = topReleases?.toDomain(),
+        isFollowed = isFollowed,
+    )
+}
+
+fun GetFollowedArtistsQuery.GetFollowedArtist.toDomain(): ArtistProfileDomain {
+    return ArtistProfileDomain(
+        id = id,
+        name = name,
+        bio = bio,
+        profileImage = profileImage,
+        verified = verified,
+        monthlyListeners = monthlyListeners,
     )
 }
 

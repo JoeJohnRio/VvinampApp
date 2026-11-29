@@ -1,0 +1,6 @@
+# Only whether the user follows the artist, for places that don't load the whole artist page.
+query GetArtistFollowState($id: ID!) {
+    getArtistHeader(id: $id) {
+        isFollowed
+    }
+}

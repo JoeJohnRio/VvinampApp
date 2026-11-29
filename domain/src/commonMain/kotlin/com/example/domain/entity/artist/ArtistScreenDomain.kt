@@ -9,6 +9,7 @@ data class ArtistScreenDomain(
     val artistProfile: ArtistProfileDomain?,
     val topSongs: TopSongsDomain?,
     val topReleases: TopReleasesDomain?,
+    val isFollowed: Boolean = false,
 )
 
 

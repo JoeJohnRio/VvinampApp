@@ -1,5 +1,6 @@
 query GetArtistScreenData($artistId: ID!) {
   getArtistScreenData(artistId: $artistId) {
+    isFollowed
     artistProfile {
       id
       name

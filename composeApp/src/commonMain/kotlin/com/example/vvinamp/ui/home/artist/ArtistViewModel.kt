@@ -58,6 +58,7 @@ class ArtistViewModel(
                         artistProfile = data.artistProfile,
                         topSongs = data.topSongs,
                         topReleases = data.topReleases,
+                        isFollowed = data.isFollowed,
                         error = null
                     )
                 }

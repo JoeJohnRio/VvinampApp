@@ -76,10 +76,11 @@ class LibraryViewModel(
         }
     }
 
+    // Tapping the selected filter again goes back to everything.
     fun updateLibraryCategory(category: LibraryCategory) {
         _uiState.update {
             it.copy(
-                libraryCategory = category
+                libraryCategory = if (it.libraryCategory == category) LibraryCategory.ALL else category
             )
         }
     }
