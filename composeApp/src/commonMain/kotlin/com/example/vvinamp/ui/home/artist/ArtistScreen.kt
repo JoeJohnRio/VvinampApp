@@ -94,33 +94,20 @@ fun ArtistScreen(
                             )
                         )
                     },
-                    // shortcut: Play always starts from the first song, even if this artist is already playing.
+                    // shortcut: Play always starts over, even if this artist is already playing.
+                    // No start song: the backend picks the first, or a random one when shuffle is on.
                     onPlayClick = {
-                        artistUiState.topSongs?.tracks?.firstOrNull()?.let { first ->
-                            playbackViewModel.onEvent(
-                                PlaybackUiEvent.PlayContext(
-                                    contextType = PlaybackContextType.ARTIST,
-                                    contextId = artistId,
-                                    offsetTrackId = first.id,
-                                    playingFrom = PlayingFrom(PlayingFrom.ARTIST, it.name, artistId)
-                                )
+                        if (artistUiState.topSongs?.tracks.isNullOrEmpty()) return@ArtistProfileContent
+                        playbackViewModel.onEvent(
+                            PlaybackUiEvent.PlayContext(
+                                contextType = PlaybackContextType.ARTIST,
+                                contextId = artistId,
+                                offsetTrackId = "",
+                                playingFrom = PlayingFrom(PlayingFrom.ARTIST, it.name, artistId)
                             )
-                        }
+                        )
                     },
-                    // The player's shuffle toggle doesn't reorder anything yet, so send the songs already shuffled.
-                    onShuffleClick = {
-                        val shuffled = artistUiState.topSongs?.tracks.orEmpty().map { track -> track.id }.shuffled()
-                        shuffled.firstOrNull()?.let { first ->
-                            playbackViewModel.onEvent(
-                                PlaybackUiEvent.PlayContext(
-                                    contextType = PlaybackContextType.SEARCH_RESULTS,
-                                    trackIds = shuffled,
-                                    offsetTrackId = first,
-                                    playingFrom = PlayingFrom(PlayingFrom.ARTIST, it.name, artistId)
-                                )
-                            )
-                        }
-                    },
+                    onShuffleClick = { playbackViewModel.onEvent(PlaybackUiEvent.ToggleShuffleClicked) },
                     updateDominantColor = { color ->
                         artistViewModel.updateDominantColor(color)
                     },
@@ -241,7 +228,8 @@ fun ArtistProfileContent(
                         isFollowing = isFollowing,
                         onFollowClick = onFollowClick,
                         onPlayClick = onPlayClick,
-                        onShuffleClick = onShuffleClick
+                        onShuffleClick = onShuffleClick,
+                        isShuffle = playbackUiState.isShuffle
                     )
 
                     Spacer(Modifier.height(16.dp))

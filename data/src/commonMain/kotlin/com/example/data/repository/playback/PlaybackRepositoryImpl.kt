@@ -41,6 +41,8 @@ class PlaybackRepositoryImpl(
     override suspend fun getPlayerQueue(): Result<PlayerQueueDomain> =
         playbackApi.getPlayerQueue().map { it.toDomain() }
 
+    override suspend fun setShuffle(on: Boolean): Result<Boolean> = playbackApi.setShuffle(on)
+
     override suspend fun addToQueue(trackIds: List<String>): Result<PlayerQueueDomain> {
         return playbackApi.addToQueue(trackIds).map { it.toDomain() }
     }

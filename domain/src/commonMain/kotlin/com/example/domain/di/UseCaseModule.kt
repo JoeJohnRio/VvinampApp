@@ -27,6 +27,7 @@ val useCaseModule = module {
     // Playback
     singleOf(::PlaybackInfoUseCase)
     singleOf(::GetPlayerQueueUseCase)
+    singleOf(::SetShuffleUseCase)
     singleOf(::AddToQueueUseCase)
     singleOf(::SkipToNextUseCase)
     singleOf(::SkipToPreviousUseCase)

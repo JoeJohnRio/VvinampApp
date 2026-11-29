@@ -12,6 +12,7 @@ mutation PlayContext($context: PlaybackContextInput!, $offsetTrackId: ID!) {
         artistId
         albumId
       }
+      isShuffle
       upcomingTrack {
         trackId
         title

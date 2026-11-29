@@ -23,6 +23,7 @@ mutation SkipToPrevious {
         artistId
         albumId
       }
+      isShuffle
       upcomingTrack {
         trackId
         title

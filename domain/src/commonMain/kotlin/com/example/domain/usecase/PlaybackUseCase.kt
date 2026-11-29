@@ -16,6 +16,7 @@ class PlaybackUseCase(
     val skipToNext: SkipToNextUseCase,
     val skipToPrevious: SkipToPreviousUseCase,
     val clearQueue: ClearQueueUseCase,
+    val setShuffle: SetShuffleUseCase,
     val playContext: PlayContextUseCase,
     val playYoutube: PlayYoutubeUseCase,
     val saveCurrentTrack: SaveCurrentTrackUseCase,
@@ -36,6 +37,12 @@ class PlaybackInfoUseCase(
             contentId = contentId
         )
     }
+}
+
+class SetShuffleUseCase(
+    private val repository: PlaybackRepository
+) {
+    suspend operator fun invoke(on: Boolean): Result<Boolean> = repository.setShuffle(on)
 }
 
 class GetPlayerQueueUseCase(

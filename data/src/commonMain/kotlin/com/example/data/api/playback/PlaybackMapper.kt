@@ -52,7 +52,8 @@ fun GetPlayerQueueQuery.PlayerQueue.toDomain(): PlayerQueueDomain {
     return PlayerQueueDomain(
         currentTrack = this.currentTrack?.toDomain(),
         upcomingTrackIds = this.upcomingTrack.mapNotNull { it?.toDomain() },
-        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() }
+        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() },
+        isShuffle = this.isShuffle
     )
 }
 
@@ -60,7 +61,8 @@ fun AddToQueueMutation.AddToQueue.toDomain(): PlayerQueueDomain {
     return PlayerQueueDomain(
         currentTrack = this.currentTrack?.toDomain(),
         upcomingTrackIds = this.upcomingTrack.mapNotNull { it?.toDomain() },
-        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() }
+        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() },
+        isShuffle = this.isShuffle
     )
 }
 
@@ -75,7 +77,8 @@ fun SkipToNextMutation.Queue.toDomain(): PlayerQueueDomain {
     return PlayerQueueDomain(
         currentTrack = this.currentTrack?.toDomain(),
         upcomingTrackIds = this.upcomingTrack.mapNotNull { it?.toDomain() },
-        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() }
+        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() },
+        isShuffle = this.isShuffle
     )
 }
 
@@ -99,7 +102,8 @@ fun SkipToPreviousMutation.Queue.toDomain(): PlayerQueueDomain {
     return PlayerQueueDomain(
         currentTrack = this.currentTrack?.toDomain(),
         upcomingTrackIds = this.upcomingTrack.mapNotNull { it?.toDomain() },
-        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() }
+        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() },
+        isShuffle = this.isShuffle
     )
 }
 
@@ -131,7 +135,8 @@ fun PlayContextMutation.Queue.toDomain(): PlayerQueueDomain {
     return PlayerQueueDomain(
         currentTrack = this.currentTrack?.toDomain(),
         upcomingTrackIds = this.upcomingTrack.mapNotNull { it?.toDomain() },
-        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() }
+        previousTrack = this.previousTrack.mapNotNull { it?.toDomain() },
+        isShuffle = this.isShuffle
     )
 }
 

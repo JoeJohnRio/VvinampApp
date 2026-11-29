@@ -20,6 +20,8 @@ interface PlaybackRepository {
     suspend fun skipToNext(): Result<PlaybackStateDomain>
     suspend fun skipToPrevious(): Result<PlaybackStateDomain>
     suspend fun clearQueue(): Result<PlayerQueueDomain>
+    /** Turns shuffle on or off for the user's queue; returns the mode the server now has. */
+    suspend fun setShuffle(on: Boolean): Result<Boolean>
     suspend fun playContext(
         contextType: com.example.domain.entity.enum.PlaybackContextType,
         contextId: String?,

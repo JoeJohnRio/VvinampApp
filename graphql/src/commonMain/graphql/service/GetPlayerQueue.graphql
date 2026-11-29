@@ -11,6 +11,7 @@ query GetPlayerQueue {
       artistId
       albumId
     }
+    isShuffle
     upcomingTrack {
       trackId
       title

@@ -42,6 +42,7 @@ type PlayerQueue {
   currentTrack: TrackMinimal
   previousTrack: [TrackMinimal]!
   upcomingTrack: [TrackMinimal]!
+  isShuffle: Boolean!
 }
 
 type PlaybackState {
@@ -60,4 +61,5 @@ extend type Mutation {
   clearQueue: PlayerQueue!
   skipToNext: PlaybackState!
   skipToPrevious: PlaybackState!
+  setShuffle(on: Boolean!): PlayerQueue!
 }

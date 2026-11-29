@@ -1,0 +1,5 @@
+mutation SetShuffle($on: Boolean!) {
+    setShuffle(on: $on) {
+        isShuffle
+    }
+}

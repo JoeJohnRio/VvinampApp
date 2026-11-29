@@ -24,6 +24,7 @@ interface PlaybackApi {
     suspend fun getPlayerQueue(): Result<GetPlayerQueueQuery.PlayerQueue>
 
     suspend fun addToQueue(trackIds: List<String>): Result<AddToQueueMutation.AddToQueue>
+    suspend fun setShuffle(on: Boolean): Result<Boolean>
 
     suspend fun skipToNext(): Result<SkipToNextMutation.SkipToNext>
 

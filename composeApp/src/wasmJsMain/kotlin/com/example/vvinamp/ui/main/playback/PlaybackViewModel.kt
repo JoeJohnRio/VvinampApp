@@ -139,6 +139,7 @@ actual class PlaybackViewModel(
     private var sleepTimerJob: Job? = null
 
     init {
+        loadShuffleMode()
         _mediaController.value = audioElement
         viewModelScope.launch {
             try {
@@ -310,6 +311,7 @@ actual class PlaybackViewModel(
                 _uiState.update {
                     it.copy(
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         playbackInfo = state.playbackInfo,
                         currentTrack = track,
                         error = null
@@ -332,6 +334,7 @@ actual class PlaybackViewModel(
                 _uiState.update {
                     it.copy(
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         playbackInfo = state.playbackInfo,
                         currentTrack = track,
                         error = null
@@ -353,6 +356,7 @@ actual class PlaybackViewModel(
                 _uiState.update {
                     it.copy(
                         queue = queue,
+                        isShuffle = queue.isShuffle,
                         error = null
                     )
                 }
@@ -368,6 +372,7 @@ actual class PlaybackViewModel(
                 _uiState.update {
                     it.copy(
                         queue = queue,
+                        isShuffle = queue.isShuffle,
                         error = null
                     )
                 }
@@ -387,6 +392,7 @@ actual class PlaybackViewModel(
                         isLoading = false,
                         playbackInfo = state.playbackInfo,
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         currentTrack = track,
                         error = null
                     )
@@ -525,8 +531,23 @@ actual class PlaybackViewModel(
         audioElement.loop = _uiState.value.isLooping
     }
 
+    // Shuffle is a mode of the queue on the backend: switch straight away, save, switch back if saving fails.
     private fun toggleShuffleClicked() {
-        _uiState.update { it.copy(isShuffle = !it.isShuffle) }
+        val on = !_uiState.value.isShuffle
+        _uiState.update { it.copy(isShuffle = on) }
+        viewModelScope.launch {
+            playbackRepository.setShuffle(on).onFailure {
+                _uiState.update { it.copy(isShuffle = !on) }
+                showToast("Couldn't change shuffle, try again")
+            }
+        }
+    }
+
+    // The backend may still have shuffle on from earlier, so the player shows that from the start.
+    private fun loadShuffleMode() {
+        viewModelScope.launch {
+            playbackRepository.getPlayerQueue().onSuccess { queue -> _uiState.update { it.copy(isShuffle = queue.isShuffle) } }
+        }
     }
 
     actual fun isPlaying(): Boolean = _uiState.value.isPlaying

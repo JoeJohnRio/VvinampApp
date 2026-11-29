@@ -76,6 +76,19 @@ fun AlbumScreen(
                         )
                     )
                 },
+                // No start song: the backend picks the first, or a random one when shuffle is on.
+                onPlayClick = {
+                    if (uiState.tracks.isEmpty()) return@AlbumContent
+                    playbackViewModel.onEvent(
+                        PlaybackUiEvent.PlayContext(
+                            contextType = PlaybackContextType.SEARCH_RESULTS,
+                            trackIds = uiState.tracks.map { it.id },
+                            offsetTrackId = "",
+                            playingFrom = uiState.album?.let { PlayingFrom(PlayingFrom.ALBUM, it.title, it.id) }
+                        )
+                    )
+                },
+                onShuffleClick = { playbackViewModel.onEvent(PlaybackUiEvent.ToggleShuffleClicked) },
                 // Opens the same options sheet as the player's ⋮, for this song.
                 onSongMoreClick = { song ->
                     val album = uiState.album
@@ -105,7 +118,9 @@ fun AlbumContent(
     onSongClick: (SimplifiedTrackDomain) -> Unit,
     playbackUiState: PlaybackUiState = PlaybackUiState(),
     onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {},
-    addToPlaylistViewModel: AddToPlaylistViewModel = koinInject()
+    addToPlaylistViewModel: AddToPlaylistViewModel = koinInject(),
+    onPlayClick: () -> Unit = {},
+    onShuffleClick: () -> Unit = {}
 ) {
     val scrollState = rememberLazyListState()
     val headerHeightPx = with(LocalDensity.current) { 400.dp.toPx() }
@@ -197,6 +212,9 @@ fun AlbumContent(
                         onShareClick = {
                             uiState.album?.let { share(ShareTarget.Album(it.id, it.title, it.artistName)) }
                         },
+                        onPlayClick = onPlayClick,
+                        onShuffleClick = onShuffleClick,
+                        isShuffle = playbackUiState.isShuffle,
                         // Adds every song on the album to the playlist picked next.
                         onAddClick = {
                             uiState.album?.let {

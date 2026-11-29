@@ -50,6 +50,7 @@ constructor(
     private var sleepTimerJob: Job? = null
 
     init {
+        loadShuffleMode()
         val sessionToken =
             SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
@@ -294,6 +295,7 @@ constructor(
                 _uiState.update {
                     it.copy(
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         playbackInfo = state.playbackInfo,
                         currentTrack = trackDomain,
                         error = null
@@ -317,6 +319,7 @@ constructor(
                 _uiState.update {
                     it.copy(
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         playbackInfo = state.playbackInfo,
                         currentTrack = trackDomain,
                         error = null
@@ -339,6 +342,7 @@ constructor(
                 _uiState.update {
                     it.copy(
                         queue = queue,
+                        isShuffle = queue.isShuffle,
                         error = null
                     )
                 }
@@ -354,6 +358,7 @@ constructor(
                 _uiState.update {
                     it.copy(
                         queue = queue,
+                        isShuffle = queue.isShuffle,
                         error = null
                     )
                 }
@@ -384,6 +389,7 @@ constructor(
                         isLoading = false,
                         playbackInfo = state.playbackInfo,
                         queue = state.queue,
+                        isShuffle = state.queue.isShuffle,
                         currentTrack = trackDomain,
                         error = null
                     )
@@ -473,11 +479,22 @@ constructor(
         _mediaController.value?.repeatMode = mode
     }
 
+    // Shuffle is a mode of the queue on the backend: switch straight away, save, switch back if saving fails.
     private fun toggleShuffleClicked() {
-        _uiState.update {
-            it.copy(
-                isShuffle = !uiState.value.isShuffle
-            )
+        val on = !_uiState.value.isShuffle
+        _uiState.update { it.copy(isShuffle = on) }
+        viewModelScope.launch {
+            playbackRepository.setShuffle(on).onFailure {
+                _uiState.update { it.copy(isShuffle = !on) }
+                showToast("Couldn't change shuffle, try again")
+            }
+        }
+    }
+
+    // The backend may still have shuffle on from earlier, so the player shows that from the start.
+    private fun loadShuffleMode() {
+        viewModelScope.launch {
+            playbackRepository.getPlayerQueue().onSuccess { queue -> _uiState.update { it.copy(isShuffle = queue.isShuffle) } }
         }
     }
 

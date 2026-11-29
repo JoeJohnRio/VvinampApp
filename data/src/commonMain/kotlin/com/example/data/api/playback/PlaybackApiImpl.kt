@@ -1,5 +1,6 @@
 package com.example.data.api.playback
 
+import com.example.graphql.SetShuffleMutation
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.example.data.util.safeMutation
@@ -98,4 +99,7 @@ class PlaybackApiImpl(val apolloClient: ApolloClient) : PlaybackApi {
                 emit(Result.failure(e))
             }
     }
+
+    override suspend fun setShuffle(on: Boolean): Result<Boolean> =
+        apolloClient.safeMutation(SetShuffleMutation(on)) { it.setShuffle.isShuffle }
 }

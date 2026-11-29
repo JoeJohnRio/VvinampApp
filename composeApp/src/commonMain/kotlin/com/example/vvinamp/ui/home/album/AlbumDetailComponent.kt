@@ -50,7 +50,8 @@ fun AlbumDetailComponent(
     onShuffleClick: () -> Unit = {},
     onPlayClick: () -> Unit = {},
     onShareClick: () -> Unit = {},
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    isShuffle: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -139,7 +140,8 @@ fun AlbumDetailComponent(
                 Icon(
                     imageVector = Icons.Default.Shuffle, // Use a shuffle drawable
                     contentDescription = "Shuffle",
-                    tint = MaterialTheme.colorScheme.primary,
+                    // Green while the player's shuffle mode is on, like the playlist page.
+                    tint = if (isShuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(56.dp)
                 )
             }
