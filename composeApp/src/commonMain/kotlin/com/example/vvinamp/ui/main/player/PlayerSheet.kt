@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -48,6 +49,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -77,6 +80,12 @@ import com.example.vvinamp.util.preview.previewSafePainter
 
 enum class BottomSheetState { EXPANDED, COLLAPSED }
 
+// How far a wheel, trackpad or click-and-drag pull has to move the player before letting go closes it.
+private val PullToCloseDistance = 64.dp
+
+// Wheel events closer together than this are one swipe; a longer pause ends it and starts a new one.
+private const val SwipeGapMs = 150L
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PlayerSheet(
@@ -94,8 +103,9 @@ fun PlayerSheet(
 
     val scrollState = rememberScrollState()
     var wasAtTopWhenGestureStarted by remember { mutableStateOf(true) }
-    // True while a wheel or trackpad pull is closing the player (see the Scroll handling below).
-    var closingByPull by remember { mutableStateOf(false) }
+    // With a mouse, every drag on web reaches the player as wheel scrolling (see index.html), which the pull
+    // handling below owns. The sheet's own drag handling then only misreads those presses, so it's off.
+    var usingMouse by remember { mutableStateOf(false) }
 
     BackHandler(enabled = state.targetValue == BottomSheetState.EXPANDED) {
         // When the back button is pressed, animate the sheet to collapsed
@@ -212,41 +222,66 @@ fun PlayerSheet(
             }
             .nestedScroll(nestedScrollConnection)
             .pointerInput(state) {
-                // Trackpad and mouse-wheel swipes arrive as scroll events, not drags, so the drag handling
-                // never saw them. Pulling down from the top of the player closes it, like a touch swipe.
-                var pulled = 0f
-                var lastEventMs = 0L
-                var startedAtTop = false
+                // Trackpad and mouse-wheel swipes arrive as scroll events, not drags, and so does click-and-drag
+                // on web (index.html re-sends it as wheel scrolling), so the drag handling never sees them. A pull
+                // that starts with the content at the top moves the player down with it, like a finger, and
+                // when the pull ends the player closes if it went far enough, or springs back.
+                var lastScrollMs = 0L
+                // A click-and-drag still ends with a real release, which would click a button under the
+                // pointer, so the release of a press that scrolled is consumed.
+                var pressScrolled = false
                 awaitPointerEventScope {
                     while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        if (event.type != PointerEventType.Scroll) continue
-                        val change = event.changes.first()
-                        // A pause longer than this starts a new swipe, so momentum from scrolling back up
-                        // through the player doesn't close it on arrival at the top.
-                        if (change.uptimeMillis - lastEventMs > 300) {
-                            pulled = 0f
-                            startedAtTop = scrollState.value == 0
+                        var event = awaitPointerEvent(PointerEventPass.Initial)
+                        usingMouse = event.changes.first().type == PointerType.Mouse
+                        when (event.type) {
+                            PointerEventType.Press -> pressScrolled = false
+                            PointerEventType.Release -> if (pressScrolled) event.changes.forEach { it.consume() }
                         }
-                        lastEventMs = change.uptimeMillis
-                        val dy = change.scrollDelta.y // pixels on web; negative means pulling down
-                        if (startedAtTop && dy < 0) {
-                            // The whole pull belongs to closing, so the content and a button under the pointer
-                            // don't react to it as well.
-                            change.consume()
-                            pulled -= dy
-                            if (pulled > 150f && !closingByPull) {
-                                closingByPull = true
-                                scope.launch {
-                                    try {
-                                        state.animateTo(BottomSheetState.COLLAPSED)
-                                    } finally {
-                                        closingByPull = false
-                                    }
+                        if (event.type != PointerEventType.Scroll) continue
+                        val isClickAndDrag = event.buttons.isPrimaryPressed
+                        if (isClickAndDrag) pressScrolled = true
+                        val first = event.changes.first()
+                        // Only a new swipe can pull the player, so momentum from scrolling back up through the
+                        // content stops at the top instead of closing it.
+                        val startsPull = first.uptimeMillis - lastScrollMs > SwipeGapMs &&
+                            scrollState.value == 0 && first.scrollDelta.y < 0
+                        lastScrollMs = first.uptimeMillis
+                        if (!startsPull) continue
+                        // A pull right after the last one springs back would otherwise be overwritten by that
+                        // spring, so the pull takes over the sheet, which stops the spring.
+                        if (state.isAnimationRunning) scope.launch { state.anchoredDrag(MutatePriority.UserInput) {} }
+
+                        while (true) {
+                            if (event.type == PointerEventType.Release) {
+                                event.changes.forEach { it.consume() }
+                                break
+                            }
+                            if (event.type == PointerEventType.Scroll) {
+                                val change = event.changes.first()
+                                lastScrollMs = change.uptimeMillis
+                                // On web a wheel delta is in dp, as Compose's own scrolling reads it. Positive moves
+                                // the player down.
+                                val down = -change.scrollDelta.y * 1.dp.toPx()
+                                // Pushing back up raises the pulled player before the content moves, so the
+                                // wobble at the end of a pull doesn't scroll the content off the top.
+                                if (down > 0f && scrollState.value == 0 || down < 0f && state.requireOffset() > 0f) {
+                                    state.dispatchRawDelta(down)
+                                    change.consume()
                                 }
                             }
-                        } else if (dy > 0) {
-                            pulled = 0f
+                            // Click-and-drag ends on release. A trackpad or wheel swipe ends when its events stop.
+                            event = if (isClickAndDrag) {
+                                awaitPointerEvent(PointerEventPass.Initial)
+                            } else {
+                                withTimeoutOrNull(SwipeGapMs) { awaitPointerEvent(PointerEventPass.Initial) } ?: break
+                            }
+                        }
+
+                        val pulled = state.requireOffset()
+                        if (pulled > 0f) {
+                            val target = if (pulled > PullToCloseDistance.toPx()) BottomSheetState.COLLAPSED else BottomSheetState.EXPANDED
+                            scope.launch { state.animateTo(target) }
                         }
                     }
                 }
@@ -254,10 +289,7 @@ fun PlayerSheet(
             .anchoredDraggable(
                 state = state,
                 orientation = Orientation.Vertical,
-                // By default a press grabs the sheet while it animates, so a finger can catch it. On web a
-                // click-and-drag pull is still holding the mouse button when the close starts, so the sheet
-                // grabbed that press, cancelled the close and settled back open.
-                startDragImmediately = state.isAnimationRunning && !closingByPull
+                enabled = !usingMouse
             )
             .clip(RoundedCornerShape(32.dp))
     ) {
