@@ -11,11 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Smartphone
-import com.example.vvinamp.util.preview.previewSafePainter
 import com.example.vvinamp.util.preview.previewSafeString
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -25,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.example.vvinamp.navigation.router.AuthRouter
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
-import com.example.vvinamp.ui.widget.ButtonOutlined
 import com.example.vvinamp.ui.widget.ButtonSolid
 import com.example.vvinamp.util.preview.PreviewTheme
 import com.example.vvinamp.util.preview.navigatorDummy
@@ -64,9 +60,10 @@ fun LoginSelectionButtons(
     mainRouter: AuthRouter
 ) {
 
+    // Phone, Google and Facebook sign-in aren't built, so only email is offered.
     ButtonSolid(
         modifier = Modifier
-            .padding(bottom = 12.dp),
+            .padding(bottom = 48.dp),
         text = previewSafeString(Res.string.label_continue_with_email, "Continue with email"),
         imageVector = Icons.Default.Email,
         onClick = {
@@ -74,28 +71,8 @@ fun LoginSelectionButtons(
         }
     )
 
-    ButtonOutlined(
-        modifier = Modifier.padding(bottom = 12.dp),
-        text = previewSafeString(Res.string.label_continue_with_phone, "Continue with phone number"),
-        imageVector = Icons.Default.Smartphone,
-        onClick = {}
-    )
 
-    ButtonOutlined(
-        modifier = Modifier.padding(bottom = 12.dp),
-        text = previewSafeString(Res.string.label_continue_with_google, "Continue with Google"),
-        icon = previewSafePainter(Res.drawable.ic_google),
-        iconTint = Color.Unspecified,
-        onClick = {}
-    )
 
-    ButtonOutlined(
-        modifier = Modifier.padding(bottom = 48.dp),
-        text = previewSafeString(Res.string.label_continue_with_facebook, "Continue with Facebook"),
-        icon = previewSafePainter(Res.drawable.ic_facebook),
-        iconTint = Color.Unspecified,
-        onClick = {}
-    )
 
 
     Text(
