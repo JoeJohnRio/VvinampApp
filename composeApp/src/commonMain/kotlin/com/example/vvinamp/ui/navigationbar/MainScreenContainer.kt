@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 
+import org.koin.compose.koinInject
 import com.example.vvinamp.util.shareTarget
 import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.player.shareCurrentSong
@@ -71,8 +72,9 @@ fun MainScreenContainer(
         skipPartiallyExpanded = true
     )
 
-    val addToPlaylistViewModel: AddToPlaylistViewModel = koinViewModel()
+    val addToPlaylistViewModel: AddToPlaylistViewModel = koinInject()
     val trackToAdd by addToPlaylistViewModel.track.collectAsStateWithLifecycle()
+    val albumToAdd by addToPlaylistViewModel.album.collectAsStateWithLifecycle()
     val isAddingToPlaylist by addToPlaylistViewModel.isAdding.collectAsStateWithLifecycle()
 
     val playerState = remember {
@@ -253,15 +255,19 @@ fun MainScreenContainer(
         uiState = playbackUiState
     )
 
-    trackToAdd?.let { track ->
+    // A whole album, or else a single song.
+    val itemToAdd: SearchItemDomain? = albumToAdd ?: trackToAdd?.let { track ->
+        SearchItemDomain.TrackSearch(
+            id = track.id,
+            title = track.title,
+            duration = track.duration,
+            albumCoverUrl = track.albumCoverUrl,
+            artistName = track.artistName
+        )
+    }
+    itemToAdd?.let { item ->
         AddToPlaylistBottomSheet(
-            track = SearchItemDomain.TrackSearch(
-                id = track.id,
-                title = track.title,
-                duration = track.duration,
-                albumCoverUrl = track.albumCoverUrl,
-                artistName = track.artistName
-            ),
+            track = item,
             playlists = addToPlaylistViewModel.myPlaylists.collectAsLazyPagingItems(),
             isAdding = isAddingToPlaylist,
             onPlaylistSelected = { playlistId, playlistTitle -> addToPlaylistViewModel.add(playlistId, playlistTitle) },

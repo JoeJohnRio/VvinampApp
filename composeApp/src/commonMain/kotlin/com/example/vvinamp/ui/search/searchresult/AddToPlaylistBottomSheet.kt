@@ -84,6 +84,7 @@ fun AddToPlaylistBottomSheet(
                 text = when (track) {
                     is SearchItemDomain.TrackSearch -> track.title
                     is SearchItemDomain.YoutubeTrackSearch -> track.title
+                    is SearchItemDomain.AlbumSearch -> "All songs on ${track.title}"
                     else -> ""
                 },
                 style = TSLabelMediumWhite().copy(

@@ -49,7 +49,8 @@ fun AlbumDetailComponent(
     data: AlbumDomain?,
     onShuffleClick: () -> Unit = {},
     onPlayClick: () -> Unit = {},
-    onShareClick: () -> Unit = {}
+    onShareClick: () -> Unit = {},
+    onAddClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -104,12 +105,10 @@ fun AlbumDetailComponent(
 
             Spacer(modifier = Modifier.width(24.dp))
 
-            IconButton(onClick = {
-
-            }) {
+            IconButton(onClick = onAddClick) {
                 Icon(
                     imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "More",
+                    contentDescription = "Add to playlist",
                     tint = MaterialTheme.colorScheme.outline,
                 )
             }

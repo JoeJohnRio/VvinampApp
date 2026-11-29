@@ -13,6 +13,7 @@ import com.example.vvinamp.ui.home.library.detailplaylist.editplaylist.PlaylistE
 import com.example.vvinamp.ui.main.MainViewModel
 import com.example.vvinamp.ui.search.SearchViewModel
 import com.example.vvinamp.ui.settings.SettingsViewModel
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import kotlin.jvm.JvmName
@@ -27,7 +28,8 @@ val commonViewModelModule = module {
     viewModelOf(::PlaylistViewModel)
     viewModelOf(::PlaylistEditViewModel)
     viewModelOf(::MainViewModel)
-    viewModelOf(::AddToPlaylistViewModel)
+    // One instance app-wide, like the player's, so any screen can open the picker MainScreenContainer shows.
+    singleOf(::AddToPlaylistViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::SettingsViewModel)
 }

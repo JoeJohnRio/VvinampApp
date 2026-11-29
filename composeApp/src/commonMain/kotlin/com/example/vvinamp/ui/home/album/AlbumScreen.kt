@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.home.album
 
+import com.example.domain.entity.search.SearchItemDomain
+import com.example.vvinamp.ui.main.player.AddToPlaylistViewModel
 import com.example.domain.entity.song.TrackDomain
 import com.example.vvinamp.util.ShareTarget
 import com.example.vvinamp.util.share
@@ -102,7 +104,8 @@ fun AlbumContent(
     viewModel: AlbumViewModel,
     onSongClick: (SimplifiedTrackDomain) -> Unit,
     playbackUiState: PlaybackUiState = PlaybackUiState(),
-    onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {}
+    onSongMoreClick: (SimplifiedTrackDomain) -> Unit = {},
+    addToPlaylistViewModel: AddToPlaylistViewModel = koinInject()
 ) {
     val scrollState = rememberLazyListState()
     val headerHeightPx = with(LocalDensity.current) { 400.dp.toPx() }
@@ -193,6 +196,12 @@ fun AlbumContent(
                         data = uiState.album,
                         onShareClick = {
                             uiState.album?.let { share(ShareTarget.Album(it.id, it.title, it.artistName)) }
+                        },
+                        // Adds every song on the album to the playlist picked next.
+                        onAddClick = {
+                            uiState.album?.let {
+                                addToPlaylistViewModel.openAlbum(SearchItemDomain.AlbumSearch(it.id, it.title, it.coverArt, it.artistName))
+                            }
                         }
                     )
                 }

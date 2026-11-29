@@ -59,7 +59,7 @@ fun SearchItemComponent(
             isAdding = isAdding
         )
 
-        is SearchItemDomain.AlbumSearch -> AlbumSearchComponent(domain, onClicked)
+        is SearchItemDomain.AlbumSearch -> AlbumSearchComponent(domain, onClicked, onAddToPlaylistClicked)
 
         is SearchItemDomain.ArtistSearch -> ArtistSearchComponent(domain, onClicked)
 
@@ -248,7 +248,8 @@ fun TrackSearchComponent(
 @Composable
 fun AlbumSearchComponent(
     domain: SearchItemDomain.AlbumSearch,
-    onClicked: (SearchItemDomain) -> Unit
+    onClicked: (SearchItemDomain) -> Unit,
+    onAddClicked: ((SearchItemDomain) -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -297,14 +298,12 @@ fun AlbumSearchComponent(
 
         Row() {
             IconButton(
-                onClick = {
-                    //add to liked song
-                },
+                onClick = { onAddClicked?.invoke(domain) },
                 modifier = Modifier.size(48.dp) // Standard IconButton size
             ) {
                 Icon(
                     imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "",
+                    contentDescription = "Add to playlist",
                     tint = MaterialTheme.colorScheme.inversePrimary,
                     modifier = Modifier.size(24.dp)
                 )

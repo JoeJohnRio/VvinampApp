@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.search.searchresult
 
+import com.example.vvinamp.ui.main.player.AddToPlaylistViewModel
 import com.example.vvinamp.ui.main.playback.PlayingFrom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,7 @@ fun SearchResultsScreen(
     targetPlaylistId: String? = null,
     targetPlaylistTitle: String? = null,
     playbackViewModel: PlaybackViewModel = koinInject(),
+    addToPlaylistViewModel: AddToPlaylistViewModel = koinInject(),
 ) {
     val viewModel: SearchViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsState()
@@ -119,7 +121,13 @@ fun SearchResultsScreen(
                     bottomNavRouter.navigateBack()
                 },
                 onAddToPlaylistClicked = {
-                    viewModel.onAddClicked(it)
+                    if (it is SearchItemDomain.AlbumSearch) {
+                        // Every song on the album: straight into the playlist this search is adding to, or pick one.
+                        addToPlaylistViewModel.openAlbum(it)
+                        if (targetPlaylistId != null) addToPlaylistViewModel.add(targetPlaylistId, targetPlaylistTitle.orEmpty())
+                    } else {
+                        viewModel.onAddClicked(it)
+                    }
                 },
                 onItemClicked = { searchItem ->
                     when (searchItem) {
