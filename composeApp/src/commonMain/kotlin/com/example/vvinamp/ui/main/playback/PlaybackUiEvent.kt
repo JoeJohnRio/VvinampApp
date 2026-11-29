@@ -36,4 +36,7 @@ sealed class PlaybackUiEvent {
     data class OnEmbedError(val code: Int) : PlaybackUiEvent()
     data class SetEmbedPaused(val isPaused: Boolean) : PlaybackUiEvent()
     data class OnEmbedPosition(val seconds: Int) : PlaybackUiEvent()
+    // The player is one instance for the whole app, so it is told when the account changes.
+    data object SignedIn : PlaybackUiEvent()
+    data object SignedOut : PlaybackUiEvent()
 }

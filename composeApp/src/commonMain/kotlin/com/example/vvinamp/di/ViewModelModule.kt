@@ -15,7 +15,10 @@ import com.example.vvinamp.ui.main.MainViewModel
 import com.example.vvinamp.ui.search.SearchViewModel
 import com.example.vvinamp.ui.settings.SettingsViewModel
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import com.example.vvinamp.ui.main.playback.PlaybackUiEvent
+import com.example.vvinamp.ui.main.playback.PlaybackViewModel
 import org.koin.dsl.module
 import kotlin.jvm.JvmName
 
@@ -33,5 +36,11 @@ val commonViewModelModule = module {
     singleOf(::AddToPlaylistViewModel)
     single { FollowViewModel(get()) }
     viewModelOf(::SearchViewModel)
-    viewModelOf(::SettingsViewModel)
+    viewModel {
+        SettingsViewModel(get()) {
+            get<PlaybackViewModel>().onEvent(PlaybackUiEvent.SignedOut)
+            get<FollowViewModel>().clear()
+            get<AddToPlaylistViewModel>().dismiss()
+        }
+    }
 }

@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
-    private val authUseCases: AuthUseCases
+    private val authUseCases: AuthUseCases,
+    // Clears what the app-wide view models still hold about the account.
+    private val onLoggedOut: () -> Unit = {}
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -26,6 +28,7 @@ class SettingsViewModel(
             is SettingsEvent.OnLogoutClicked -> {
                 viewModelScope.launch {
                     authUseCases.logout.invoke()
+                    onLoggedOut()
                 }
             }
         }

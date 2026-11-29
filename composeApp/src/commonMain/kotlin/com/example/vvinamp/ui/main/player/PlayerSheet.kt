@@ -119,6 +119,11 @@ fun PlayerSheet(
         }
     }
 
+    // The player opens at the top each time, not where it was left.
+    LaunchedEffect(state.settledValue) {
+        if (state.settledValue == BottomSheetState.COLLAPSED) scrollState.scrollTo(0)
+    }
+
     LaunchedEffect(scrollState.isScrollInProgress) {
         if (scrollState.isScrollInProgress) {
             wasAtTopWhenGestureStarted = (scrollState.value == 0)

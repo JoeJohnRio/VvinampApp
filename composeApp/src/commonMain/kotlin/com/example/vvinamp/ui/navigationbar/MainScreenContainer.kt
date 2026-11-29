@@ -65,6 +65,7 @@ fun MainScreenContainer(
     val playbackUiState by playbackViewModel.uiState.collectAsStateWithLifecycle(PlaybackUiState())
     val mediaController by playbackViewModel.mediaController.collectAsStateWithLifecycle(null)
     val uiState = NavigationBarUiState()
+    LaunchedEffect(Unit) { playbackViewModel.onEvent(PlaybackUiEvent.SignedIn) }
     val density = LocalDensity.current
     val navBars = WindowInsets.navigationBars
     val bottomPadding = navBars.asPaddingValues().calculateBottomPadding()

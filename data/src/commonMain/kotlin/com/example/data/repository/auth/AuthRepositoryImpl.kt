@@ -1,6 +1,7 @@
 package com.example.data.repository.auth
 
 import com.example.data.api.auth.AuthApi
+import com.example.data.db.playback.RecentPlaybackDao
 import com.example.data.util.toDomain
 import com.example.domain.entity.AuthSession
 import com.example.domain.entity.RegisteredUser
@@ -8,7 +9,8 @@ import com.example.domain.entity.user.User
 import com.example.domain.repository.AuthRepository
 class AuthRepositoryImpl(
     private val authApi: AuthApi,
-    private val authStore: AuthStore
+    private val authStore: AuthStore,
+    private val recentPlaybackDao: RecentPlaybackDao
 ) : AuthRepository {
     override suspend fun register(user: User): Result<RegisteredUser> {
         return authApi.register(user).map {
@@ -36,6 +38,8 @@ class AuthRepositoryImpl(
 
     override suspend fun logout() {
         authStore.clear()
+        // The mini player would otherwise show the last account's song after the next sign-in.
+        recentPlaybackDao.clear()
     }
 
     override suspend fun getCurrentUserDetail(): Result<RegisteredUser> {

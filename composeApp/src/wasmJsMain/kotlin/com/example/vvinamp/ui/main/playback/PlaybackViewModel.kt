@@ -139,7 +139,6 @@ actual class PlaybackViewModel(
     private var sleepTimerJob: Job? = null
 
     init {
-        loadShuffleMode()
         _mediaController.value = audioElement
         viewModelScope.launch {
             try {
@@ -175,6 +174,15 @@ actual class PlaybackViewModel(
         }
         when (event) {
             is PlaybackUiEvent.TogglePlayback -> togglePlayback()
+            is PlaybackUiEvent.SignedIn -> loadShuffleMode()
+            is PlaybackUiEvent.SignedOut -> {
+                sleepTimerJob?.cancel()
+                destroyHls()
+                audioElement.pause()
+                audioElement.removeAttribute("src")
+                audioElement.load()
+                _uiState.value = PlaybackUiState(dominantColor = _uiState.value.dominantColor)
+            }
             is PlaybackUiEvent.ToggleLoopClicked -> toggleLoopClicked()
             is PlaybackUiEvent.ToggleShuffleClicked -> toggleShuffleClicked()
             is PlaybackUiEvent.OnTrackClicked -> {

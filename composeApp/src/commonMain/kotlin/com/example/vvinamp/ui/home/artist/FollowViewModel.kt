@@ -58,6 +58,11 @@ class FollowViewModel(
         }
     }
 
+    fun clear() {
+        _following.value = emptyMap()
+        _followedArtists.value = null
+    }
+
     fun loadFollowedArtists() {
         viewModelScope.launch {
             artistUseCase.follows.getFollowedArtists()

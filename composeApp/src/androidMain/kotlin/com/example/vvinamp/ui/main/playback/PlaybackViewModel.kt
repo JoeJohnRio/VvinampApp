@@ -50,7 +50,6 @@ constructor(
     private var sleepTimerJob: Job? = null
 
     init {
-        loadShuffleMode()
         val sessionToken =
             SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
@@ -124,6 +123,14 @@ constructor(
         when (event) {
             is PlaybackUiEvent.TogglePlayback -> {
                 togglePlayback()
+            }
+
+            is PlaybackUiEvent.SignedIn -> loadShuffleMode()
+
+            is PlaybackUiEvent.SignedOut -> {
+                sleepTimerJob?.cancel()
+                _mediaController.value?.run { stop(); clearMediaItems() }
+                _uiState.value = PlaybackUiState(dominantColor = _uiState.value.dominantColor)
             }
 
             is PlaybackUiEvent.ToggleLoopClicked -> {
