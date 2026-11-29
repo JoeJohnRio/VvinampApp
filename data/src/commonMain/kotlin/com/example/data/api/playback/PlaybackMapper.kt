@@ -22,7 +22,8 @@ fun PlaybackInfoQuery.PlaybackInfo.toDomain(): PlaybackInfoDomain {
         hlsUrl = this.hlsUrl,
         mp3Fallback = this.mp3Fallback,
         durationMs = this.durationMs,
-        youtubeId = this.youtubeId
+        youtubeId = this.youtubeId,
+        albumId = this.albumId
     )
 }
 

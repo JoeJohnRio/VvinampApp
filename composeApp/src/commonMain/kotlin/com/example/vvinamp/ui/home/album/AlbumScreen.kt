@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.home.album
 
+import com.example.vvinamp.util.ShareTarget
+import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.playback.PlayingFrom
 import com.example.vvinamp.ui.theme.orThemeBackground
 import androidx.compose.foundation.background
@@ -169,7 +171,12 @@ fun AlbumContent(
                 }
 
                 item {
-                    AlbumDetailComponent(uiState.album,)
+                    AlbumDetailComponent(
+                        data = uiState.album,
+                        onShareClick = {
+                            uiState.album?.let { share(ShareTarget.Album(it.id, it.title, it.artistName)) }
+                        }
+                    )
                 }
 
                 item {

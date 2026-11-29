@@ -1,4 +1,7 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.util.showToast
+import com.example.vvinamp.util.shareTarget
+import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.theme.orThemeBackground
 import vvinampapp.composeapp.generated.resources.*
 
@@ -403,7 +406,7 @@ fun PlayerSheetContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        ShareTrackComponent()
+        ShareTrackComponent(onShare = { shareCurrentSong(uiState) })
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -416,8 +419,14 @@ fun PlayerSheetContent(
     }
 }
 
+// The song in the player. Shows a message when it can't be shared.
+fun shareCurrentSong(uiState: PlaybackUiState) {
+    val target = uiState.currentTrack?.shareTarget(uiState.youtubeEmbedId)
+    if (target != null) share(target) else showToast("This song can't be shared")
+}
+
 @Composable
-fun ShareTrackComponent() {
+fun ShareTrackComponent(onShare: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -438,7 +447,7 @@ fun ShareTrackComponent() {
             IconButton(
                 modifier = Modifier
                     .size(24.dp),
-                onClick = { com.example.vvinamp.util.showToast("Coming soon") }
+                onClick = onShare
             ) {
                 Icon(
                     tint = MaterialTheme.colorScheme.inversePrimary,

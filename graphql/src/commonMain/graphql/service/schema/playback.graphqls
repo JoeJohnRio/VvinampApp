@@ -3,6 +3,7 @@ type PlaybackInfo {
   mp3Fallback: String
   durationMs: Int
   youtubeId: String
+  albumId: ID
 }
 
 enum ContextType {

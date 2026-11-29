@@ -420,16 +420,18 @@ actual class PlaybackViewModel(
                 )
             }
             playbackRepository.playbackInfo(track.id, type, id).onSuccess { info ->
+                // A song tapped in a list doesn't carry its album; the player needs it to share the song.
+                val played = track.copy(albumId = track.albumId ?: info.albumId)
                 _uiState.update {
                     it.copy(
                         playbackInfo = info,
-                        currentTrack = track,
+                        currentTrack = played,
                         isLoading = false,
                         error = null
                     )
                 }
                 startPlayback(info)
-                saveTrackInBackground(track)
+                saveTrackInBackground(played)
             }.onFailure { error ->
                 _uiState.update {
                     it.copy(

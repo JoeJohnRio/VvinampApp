@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.home.artist
 
+import com.example.vvinamp.util.ShareTarget
+import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.playback.PlayingFrom
 import com.example.vvinamp.ui.theme.orThemeBackground
 import androidx.compose.foundation.background
@@ -273,7 +275,8 @@ fun ArtistProfileContent(
                 topBarColor = uiState.dominantColor.orThemeBackground(),
                 onBackClick = {
                     onBackClick()
-                }
+                },
+                onShareClick = { share(ShareTarget.Artist(artistProfile.id, artistProfile.name)) }
             )
         }
     }

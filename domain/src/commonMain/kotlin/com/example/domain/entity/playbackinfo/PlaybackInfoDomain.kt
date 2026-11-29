@@ -5,4 +5,6 @@ data class PlaybackInfoDomain(
     val mp3Fallback: String?,
     val durationMs: Int?,
     val youtubeId: String? = null,
+    // Only set by the direct play query; lets the player share a song however it was started.
+    val albumId: String? = null,
 )

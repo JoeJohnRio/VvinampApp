@@ -41,7 +41,9 @@ private fun NavKey.toUrl(): String = when (this) {
 // shortcut: only the screens that make sense to land on are restored; anything else opens Home.
 private fun routeFromHash(hash: String): NavKey? {
     val parts = hash.removePrefix("#").split("/", limit = 2)
-    val id = parts.getOrNull(1)?.takeIf { it.isNotBlank() }
+    // A copied share can carry its text after the link ("…#album/<id> Marry Me by …"), which the
+    // address bar keeps as %20…, so the id ends at the first space.
+    val id = parts.getOrNull(1)?.replace("%20", " ")?.substringBefore(' ')?.takeIf { it.isNotBlank() }
     return when (parts[0]) {
         "playlist" -> id?.let { BottomNavDestination.PlaylistDetail(it) }
         "album" -> id?.let { BottomNavDestination.Album(it) }
@@ -97,5 +99,15 @@ actual fun BindBrowserNavigation(
     // 3. After a reload, reopen the screen the URL points to.
     LaunchedEffect(Unit) {
         routeFromHash(hashOnLoad)?.let { navigator.navigate(it) }
+    }
+
+    // 4. A link pasted into the open tab, such as a shared one, changes only the hash. The app's own URL
+    //    updates go through pushState and replaceState, which don't fire this event.
+    DisposableEffect(navigator) {
+        val handleHashChange: (Event) -> Unit = {
+            routeFromHash(window.location.hash)?.let { navigator.navigate(it) }
+        }
+        window.addEventListener("hashchange", handleHashChange)
+        onDispose { window.removeEventListener("hashchange", handleHashChange) }
     }
 }

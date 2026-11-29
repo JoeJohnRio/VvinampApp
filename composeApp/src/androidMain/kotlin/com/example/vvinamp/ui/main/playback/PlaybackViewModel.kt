@@ -498,14 +498,16 @@ constructor(
                 contentTypeDomain = contentTypeDomain,
                 contentId = contentId
             ).onSuccess {
+                // A song tapped in a list doesn't carry its album; the player needs it to share the song.
+                val played = track.copy(albumId = track.albumId ?: it.albumId)
                 _uiState.value = _uiState.value.copy(
                     playbackInfo = it,
-                    currentTrack = track,
+                    currentTrack = played,
                     isLoading = false,
                     error = null
                 )
                 Log.d("joel123", "trackClicked")
-                playbackRepository.saveCurrentTrack(track)
+                playbackRepository.saveCurrentTrack(played)
                 startPlayback(it)
             }.onFailure {
                 _uiState.value = _uiState.value.copy(

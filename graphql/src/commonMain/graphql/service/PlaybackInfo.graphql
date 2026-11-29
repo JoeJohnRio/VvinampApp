@@ -4,5 +4,6 @@ query PlaybackInfo($playbackInput: PlaybackInput!) {
         mp3Fallback
         youtubeId
         durationMs
+        albumId
     }
 }

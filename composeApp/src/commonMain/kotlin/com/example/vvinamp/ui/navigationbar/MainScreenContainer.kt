@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.ui.main.player.shareCurrentSong
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.domain.entity.search.SearchItemDomain
@@ -239,7 +240,7 @@ fun MainScreenContainer(
                     addToPlaylistViewModel.open(it)
                 }
                 // shortcut: sharing from here isn't built yet.
-                TrackOptionsUiEvent.OnShareClick -> showToast("Coming soon")
+                TrackOptionsUiEvent.OnShareClick -> shareCurrentSong(playbackUiState)
                 else -> playbackViewModel.onEventTrackOptions(event)
             }
         },

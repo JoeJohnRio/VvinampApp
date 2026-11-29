@@ -1,4 +1,6 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import com.example.vvinamp.util.share
+import com.example.vvinamp.util.ShareTarget
 import androidx.compose.ui.graphics.Color
 import vvinampapp.composeapp.generated.resources.*
 
@@ -108,7 +110,7 @@ class PlaylistViewModel(
             }
 
             PlaylistUiEvent.onClickShare -> {
-                showToast("Coming soon")
+                _uiState.value.playlist?.let { share(ShareTarget.Playlist(it.id, it.title, it.isPublic)) }
             }
 
             PlaylistUiEvent.ToggleShuffleClicked -> {
@@ -363,7 +365,14 @@ class PlaylistViewModel(
             }.onFailure { error ->
                 if (showLoading) {
                     // Only a failed first load blocks the page; there's nothing to show without the playlist.
-                    _uiState.update { it.copy(error = error.message, isLoading = false) }
+                    // A shared link can point at someone else's private playlist, which the backend refuses as
+                    // "unauthorized", or at a deleted one ("not found").
+                    val message = when {
+                        error.message?.contains("unauthorized") == true -> "This playlist is private."
+                        error.message?.contains("not found") == true -> "This playlist doesn't exist or was deleted."
+                        else -> error.message
+                    }
+                    _uiState.update { it.copy(error = message, isLoading = false) }
                 } else {
                     showToast("Couldn't refresh playlist: ${error.message ?: "try again"}")
                 }

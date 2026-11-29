@@ -83,7 +83,7 @@ fun PlaylistActionTopRow(
 
         Spacer(modifier = Modifier.width(24.dp))
 
-        IconButton(onClick = { com.example.vvinamp.util.showToast("Coming soon") }) {
+        IconButton(onClick = { onEvent(PlaylistUiEvent.onClickShare) }) {
             Icon(
                 imageVector = Icons.Default.Share,
                 contentDescription = "Share",

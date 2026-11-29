@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowCircleDown
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.FloatingActionButton
@@ -47,7 +47,8 @@ import com.example.vvinamp.util.preview.previewSafePainter
 fun AlbumDetailComponent(
     data: AlbumDomain?,
     onShuffleClick: () -> Unit = {},
-    onPlayClick: () -> Unit = {}
+    onPlayClick: () -> Unit = {},
+    onShareClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -124,10 +125,10 @@ fun AlbumDetailComponent(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            IconButton(onClick = { /* Open Menu */ }) {
+            IconButton(onClick = onShareClick) {
                 Icon(
-                    imageVector = Icons.Default.MoreHoriz,
-                    contentDescription = "More",
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Share",
                     tint = MaterialTheme.colorScheme.outline,
                 )
             }
