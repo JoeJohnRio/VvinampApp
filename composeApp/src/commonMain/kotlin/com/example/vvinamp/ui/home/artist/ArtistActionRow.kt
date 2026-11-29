@@ -1,4 +1,7 @@
 package com.example.vvinamp.ui.home.artist
+import androidx.compose.material.icons.filled.Share
+import com.example.vvinamp.util.share
+import com.example.vvinamp.util.ShareTarget
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.Image
@@ -18,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.FloatingActionButton
@@ -98,10 +100,10 @@ fun ArtistActionsRow(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            IconButton(onClick = { /* Open Menu */ }) {
+            IconButton(onClick = { share(ShareTarget.Artist(artistProfile.id, artistProfile.name)) }) {
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More",
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Share",
                     tint = Color.Gray
                 )
             }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,8 +45,7 @@ fun AnimatedTopNavigation(
     imageVector: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
     onBackClick: () -> Unit,
     topBarNameAlpha: Float,
-    topBarColor: Color,
-    onShareClick: (() -> Unit)? = null
+    topBarColor: Color
 ) {
     val surfaceHeight = TopBarHeight + innerPadding.calculateTopPadding()
     Surface(
@@ -90,14 +88,6 @@ fun AnimatedTopNavigation(
                 )
             )
 
-            if (onShareClick != null) {
-                IconButton(
-                    onClick = onShareClick,
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                ) {
-                    Icon(imageVector = Icons.Default.Share, contentDescription = "Share")
-                }
-            }
         }
     }
 }
