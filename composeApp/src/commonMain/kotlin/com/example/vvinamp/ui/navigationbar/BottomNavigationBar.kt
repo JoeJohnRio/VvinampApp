@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.vvinamp.navigation.NavigationState
 import com.example.vvinamp.ui.theme.TSLabelMediumWhite
-import com.example.vvinamp.util.verticalGradientBottomNav
 
 @Composable
 fun BottomNavigationBar(
@@ -30,13 +29,11 @@ fun BottomNavigationBar(
     val topInsetPx = with(density) { 16.dp.toPx().toInt() }
 
     NavigationBar(
+        // Solid, so the list behind doesn't show through the labels. Drawn before the offset, so it also
+        // fills the 4dp the bar is lifted by.
         modifier = modifier
-            .verticalGradientBottomNav(
-                startColor = MaterialTheme.colorScheme.surfaceDim.copy(alpha = 0.75f),
-                midColor = MaterialTheme.colorScheme.surfaceDim.copy(alpha = 0.95f),
-                endColor = MaterialTheme.colorScheme.surfaceDim.copy(alpha = 1f)
-            )
-            .offset(y = (-4).dp) ,
+            .background(MaterialTheme.colorScheme.surfaceDim)
+            .offset(y = (-4).dp),
         windowInsets = WindowInsets(      // left, top, right, bottom
                 left = 0,
                 top = 0,

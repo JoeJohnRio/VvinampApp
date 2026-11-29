@@ -1,4 +1,6 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.snapshotFlow
 import com.example.vvinamp.ui.main.playback.PlayingFrom
 import com.example.vvinamp.ui.theme.orThemeBackground
 import vvinampapp.composeapp.generated.resources.*
@@ -214,6 +216,30 @@ fun PlaylistContent(
 ) {
     val scrollState = rememberLazyListState()
 
+    // Adding a recommended song puts it in the playlist above the Recommended list, which pushed the list
+    // down a row, so the next tap could land on the wrong song. When the playlist grows while the list is
+    // on screen, scroll by the same amount so the song under the pointer stays put.
+    LaunchedEffect(scrollState) {
+        var lastCount = -1
+        var lastTop: Int? = null
+        // The song count changes a frame before the list is laid out again, so the position from before
+        // the change is kept until the list has moved.
+        var topBeforeAdd: Int? = null
+        snapshotFlow {
+            playlistTracks.itemCount to
+                scrollState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == RecommendedKey }?.offset
+        }.collect { (count, top) ->
+            if (lastCount >= 0 && count > lastCount) topBeforeAdd = lastTop
+            lastCount = count
+            lastTop = top
+            val before = topBeforeAdd
+            if (before != null && top != null && top != before) {
+                topBeforeAdd = null
+                if (top > before) scrollState.scrollBy((top - before).toFloat())
+            }
+        }
+    }
+
     //this is the temporary way
     val isSongExist = uiState.playlist?.totalDuration.orZero() > 0
 
@@ -398,7 +424,7 @@ fun PlaylistContent(
                 Spacer(Modifier.height(32.dp))
             }
 
-            item {
+            item(key = RecommendedKey) {
                 // Leave out songs already in the playlist; ones just added here stay so their tick shows.
                 // shortcut: only songs on the pages loaded so far are checked.
                 val inPlaylist = playlistTracks.itemSnapshotList.items.mapTo(HashSet()) { it.id }
@@ -509,3 +535,5 @@ fun Int.calculateCollaboratorPadding(): Dp {
     val xDistance = (this + 1) * 16
     return xDistance.dp
 }
+
+private const val RecommendedKey = "recommended"

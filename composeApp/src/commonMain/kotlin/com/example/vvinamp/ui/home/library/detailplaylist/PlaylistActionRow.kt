@@ -78,10 +78,6 @@ fun PlaylistActionTopRow(
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        //joel456Temporary
-        VerticalVideoFeedPreview(imageUrl = uiState.playlist?.creator?.profilePicture.orEmpty())
-
-        Spacer(modifier = Modifier.width(24.dp))
 
         IconButton(onClick = { onEvent(PlaylistUiEvent.onClickShare) }) {
             Icon(
@@ -125,32 +121,6 @@ fun PlaylistActionTopRow(
                 modifier = Modifier.size(32.dp)
             )
         }
-    }
-}
-
-@Composable
-fun VerticalVideoFeedPreview(imageUrl: String) {
-    Box(
-        modifier = Modifier
-            .height(40.dp)
-            .width(32.dp)
-            .border(
-                width = 2.dp,
-                color = MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(8.dp)
-            )
-    ) {
-        AsyncImage(
-            model = imageUrl,
-            contentDescription = null,
-            placeholder = previewSafePainter(Res.drawable.bg_image),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(
-                    shape = RoundedCornerShape(8.dp)
-                )
-        )
     }
 }
 

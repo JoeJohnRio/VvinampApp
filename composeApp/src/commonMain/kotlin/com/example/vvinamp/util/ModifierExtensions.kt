@@ -52,24 +52,6 @@ fun Modifier.verticalGradientEdge(color: Color) =
         }
 
 
-fun Modifier.verticalGradientBottomNav(
-    startColor: Color = Color.Transparent,
-    midColor: Color,// Top color
-    endColor: Color                          // Bottom color
-) = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        drawRect(
-            brush = Brush.verticalGradient(
-                0.0f to startColor,
-                0.7f to midColor,// Start at top (transparent)
-                1f to endColor     // End at bottom (solid color)
-            ),
-            blendMode = BlendMode.Color
-        )
-    }
-
 fun Modifier.fadingEdge(
     fadeWidth: Dp = 16.dp
 ): Modifier = this.then(
