@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.flowOf
 
 class FakePlaylistRepository : PlaylistRepository {
 
+    override val deletedPlaylistIds = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+
     var createPlaylistResult: Result<String> = Result.failure(Exception("Not configured"))
     var createPlaylistCallCount: Int = 0
     var lastCreatedPlaylistTitle: String? = null
@@ -90,10 +92,10 @@ class FakePlaylistRepository : PlaylistRepository {
         repositionedSongs: List<Pair<String, Int>>?
     ): Result<Boolean> = Result.success(true)
 
-    val deletedPlaylistIds = mutableListOf<String>()
+    val deleteCalls = mutableListOf<String>()
 
     override suspend fun deletePlaylist(id: String): Result<Boolean> {
-        deletedPlaylistIds += id
+        deleteCalls += id
         return Result.success(true)
     }
 }

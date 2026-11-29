@@ -8,8 +8,11 @@ import com.example.domain.entity.playlist.PlaylistTrackSortByDomain
 import com.example.domain.entity.song.RecommendedTrackDomain
 import com.example.domain.entity.song.TrackDomain
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface PlaylistRepository {
+    /** Playlists deleted in this run, so lists that were loaded earlier can hide them straight away. */
+    val deletedPlaylistIds: StateFlow<Set<String>>
     fun getMyPlaylists(pageSize: Int): Flow<PagingData<PlaylistMinimal>>
     fun getPlaylistsByUser(userId: String, pageSize: Int): Flow<PagingData<PlaylistMinimal>>
     fun getMyPlaylistFeed(

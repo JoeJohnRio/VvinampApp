@@ -27,6 +27,8 @@ data class PlaylistUseCase(
 class DeletePlaylistUseCase(
     private val repository: PlaylistRepository
 ) {
+    val deletedIds get() = repository.deletedPlaylistIds
+
     suspend operator fun invoke(id: String): Result<Boolean> {
         return repository.deletePlaylist(id)
     }

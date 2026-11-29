@@ -32,11 +32,17 @@ import com.example.graphql.type.PlaylistSortOrder
 import com.example.graphql.type.RepositionSongInput
 import com.example.graphql.type.UpdatePlaylistInput
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
 class PlaylistRepositoryImpl(
     private val api: PlaylistApiImpl,
     private val database: MusicDatabase
 ) : PlaylistRepository {
+    private val _deletedPlaylistIds = MutableStateFlow<Set<String>>(emptySet())
+    override val deletedPlaylistIds = _deletedPlaylistIds.asStateFlow()
+
 
     override fun getPlaylistsByUser(
         userId: String,
@@ -222,6 +228,6 @@ class PlaylistRepositoryImpl(
     }
 
     override suspend fun deletePlaylist(id: String): Result<Boolean> {
-        return api.deletePlaylist(id)
+        return api.deletePlaylist(id).onSuccess { _deletedPlaylistIds.update { ids -> ids + id } }
     }
 }
