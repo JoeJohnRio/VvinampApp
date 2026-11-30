@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.home
 
 import androidx.lifecycle.viewModelScope
 import com.example.data.repository.auth.AuthStore
+import com.example.domain.entity.ListeningHistoryDomain
 import com.example.domain.entity.enum.ContentTypeDomain
 import com.example.domain.entity.song.dummyRecommendedTracks
 import com.example.domain.usecase.AuthUseCases
@@ -89,7 +90,16 @@ class HomeViewModel(
 
     init {
         observeNetworkStatus()
+        observeDeletedPlaylists()
         fetchUserDetailsIfNeeded()
+    }
+
+    private fun observeDeletedPlaylists() {
+        playlistUseCase?.deletePlaylistUseCase?.deletedIds
+            ?.onEach { deleted ->
+                _uiState.update { it.copy(listHistory = it.listHistory.withoutDeletedPlaylists(deleted)) }
+            }
+            ?.launchIn(viewModelScope)
     }
 
     private fun fetchUserDetailsIfNeeded() {
@@ -146,10 +156,11 @@ class HomeViewModel(
             val result = historyUseCase.getListRecentHistoryUseCase.invoke()
 
             result.onSuccess { data ->
+                val deleted = playlistUseCase?.deletePlaylistUseCase?.deletedIds?.value.orEmpty()
                 _uiState.update {
                     it.copy(
                         isHistoryLoading = false,
-                        listHistory = data,
+                        listHistory = data.withoutDeletedPlaylists(deleted),
                         error = null
                     )
                 }
@@ -200,3 +211,6 @@ class HomeViewModel(
         _refreshListState.emit(Unit)
     }
 }
+
+private fun List<ListeningHistoryDomain>.withoutDeletedPlaylists(deletedIds: Set<String>): List<ListeningHistoryDomain> =
+    if (deletedIds.isEmpty()) this else filterNot { it.contentTypeDomain == ContentTypeDomain.PLAYLIST && it.contentId in deletedIds }

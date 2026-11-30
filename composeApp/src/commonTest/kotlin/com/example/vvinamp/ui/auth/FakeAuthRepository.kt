@@ -8,6 +8,7 @@ import com.example.domain.repository.AuthRepository
 class FakeAuthRepository : AuthRepository {
 
     var logoutCallCount: Int = 0
+    var onLogout: (() -> Unit)? = null
     var loginResult: Result<AuthSession> = Result.failure(Exception("Not configured"))
     var lastLoginEmail: String? = null
     var lastLoginPassword: String? = null
@@ -22,6 +23,7 @@ class FakeAuthRepository : AuthRepository {
 
     override suspend fun logout() {
         logoutCallCount++
+        onLogout?.invoke()
     }
 
     override suspend fun login(email: String, password: String): Result<AuthSession> {

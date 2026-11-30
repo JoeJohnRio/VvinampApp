@@ -37,9 +37,9 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun logout() {
-        authStore.clear()
-        // The mini player would otherwise show the last account's song after the next sign-in.
+        // Clear the saved song before authStore.clear() unmounts the main UI and cancels its scopes.
         recentPlaybackDao.clear()
+        authStore.clear()
     }
 
     override suspend fun getCurrentUserDetail(): Result<RegisteredUser> {

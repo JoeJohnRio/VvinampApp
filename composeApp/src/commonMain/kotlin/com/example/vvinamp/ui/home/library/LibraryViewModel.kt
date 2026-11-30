@@ -5,12 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.filter
-import kotlinx.coroutines.flow.combine
 import com.example.domain.entity.playlist.LibraryCategory
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.entity.playlist.PlaylistSortOrderDomain
 import com.example.domain.usecase.PlaylistUseCase
+import com.example.domain.usecase.excludingDeleted
 import com.example.vvinamp.ui.home.HomeEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -72,9 +71,7 @@ class LibraryViewModel(
         }
         .cachedIn(viewModelScope)
         // The list reloads when Library opens, but until then it would still show a playlist just deleted.
-        .combine(useCase.deletePlaylistUseCase.deletedIds) { playlists, deleted ->
-            playlists.filter { it.id !in deleted }
-        }
+        .excludingDeleted(useCase.deletePlaylistUseCase.deletedIds)
 
     fun onPlaylistClicked(playlistId: String) {
         viewModelScope.launch {

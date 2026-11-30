@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.repository.auth.AuthStore
 import com.example.domain.usecase.AuthUseCases
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsViewModel(
     private val authUseCases: AuthUseCases,
@@ -27,8 +29,11 @@ class SettingsViewModel(
         when (event) {
             is SettingsEvent.OnLogoutClicked -> {
                 viewModelScope.launch {
-                    authUseCases.logout.invoke()
-                    onLoggedOut()
+                    withContext(NonCancellable) {
+                        // Reset app-wide view models before logout tears down this screen's scope.
+                        onLoggedOut()
+                        authUseCases.logout.invoke()
+                    }
                 }
             }
         }

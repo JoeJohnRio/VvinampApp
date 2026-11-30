@@ -2,6 +2,7 @@ package com.example.data.di
 
 import com.apollographql.apollo.ApolloClient
 import com.example.data.BuildKonfig
+import com.example.data.db.playback.RecentPlaybackDao
 import com.example.data.repository.auth.AuthStore
 import com.example.graphql.RefreshTokenMutation
 import io.ktor.client.HttpClient
@@ -42,7 +43,12 @@ val networkModule = module {
 
     single {
         val authStore = get<AuthStore>()
+        val recentPlaybackDao = get<RecentPlaybackDao>()
         val refreshApollo = get<ApolloClient>(named("unauthenticatedApolloClient"))
+        suspend fun clearExpiredSession() {
+            runCatching { recentPlaybackDao.clear() }
+            authStore.clear()
+        }
 
         HttpClient(get()) {
             install(ContentNegotiation) {
@@ -79,11 +85,11 @@ val networkModule = module {
                                 )
                                 BearerTokens(session.accessToken, session.refreshToken ?: "")
                             } else {
-                                authStore.clear()
+                                clearExpiredSession()
                                 null
                             }
                         } catch (e: Exception) {
-                            authStore.clear()
+                            clearExpiredSession()
                             null
                         }
                     }

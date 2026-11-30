@@ -1,10 +1,13 @@
 package com.example.vvinamp.ui.library
 
 import androidx.paging.PagingData
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
 import app.cash.turbine.test
 import com.example.domain.entity.playlist.LibraryCategory
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.entity.playlist.playlistMinimalDummy
+import com.example.domain.entity.playlist.playlistMinimalListDummy
 import com.example.domain.entity.playlist.PlaylistSortOrderDomain
 import com.example.vvinamp.ui.home.library.LibraryEvent
 import com.example.vvinamp.ui.home.library.LibraryUiEvent
@@ -199,6 +202,26 @@ class LibraryViewModelTest {
             assertNotNull(newPagingData)
             assertEquals(2, fakeRepository.getMyPlaylistFeedCallCount)
             assertEquals(PlaylistSortOrderDomain.ALPHABETICAL, fakeRepository.lastFeedSortOrder)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `myPlaylists filters out deleted playlist ids`() = runTest(testDispatcher) {
+        val playlists = playlistMinimalListDummy.take(2)
+        fakeRepository.myPlaylistFeedFlow = flowOf(PagingData.from(playlists))
+        val presenter = object : PagingDataPresenter<PlaylistMinimal>(testDispatcher) {
+            override suspend fun presentPagingDataEvent(event: PagingDataEvent<PlaylistMinimal>) {}
+        }
+
+        viewModel.myPlaylists.test {
+            presenter.collectFrom(awaitItem())
+            assertEquals(listOf("pl-001", "pl-002"), presenter.snapshot().items.map { it.id })
+
+            fakeRepository.deletedPlaylistIds.value = setOf("pl-001")
+            presenter.collectFrom(awaitItem())
+            assertEquals(listOf("pl-002"), presenter.snapshot().items.map { it.id })
 
             cancelAndIgnoreRemainingEvents()
         }

@@ -78,4 +78,22 @@ class SettingsViewModelTest {
 
         assertEquals(2, fakeRepository.logoutCallCount)
     }
+
+    @Test
+    fun `onLoggedOut runs before auth logout`() = runTest(testDispatcher) {
+        val calls = mutableListOf<String>()
+        fakeRepository.onLogout = { calls += "logout" }
+        val authUseCases = AuthUseCases(
+            login = LoginUseCase(fakeRepository),
+            register = RegisterUseCase(fakeRepository),
+            logout = LogoutUseCase(fakeRepository),
+            getCurrentUserDetail = GetCurrentUserDetailUseCase(fakeRepository)
+        )
+        val vm = SettingsViewModel(authUseCases) { calls += "onLoggedOut" }
+
+        vm.onEvent(SettingsEvent.OnLogoutClicked)
+        advanceUntilIdle()
+
+        assertEquals(listOf("onLoggedOut", "logout"), calls)
+    }
 }

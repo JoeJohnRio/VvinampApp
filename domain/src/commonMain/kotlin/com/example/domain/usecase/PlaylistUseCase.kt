@@ -1,6 +1,7 @@
 package com.example.domain.usecase
 
 import androidx.paging.PagingData
+import androidx.paging.filter
 import com.example.domain.entity.playlist.PlaylistComplete
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.entity.playlist.PlaylistSortOrderDomain
@@ -9,6 +10,7 @@ import com.example.domain.entity.song.RecommendedTrackDomain
 import com.example.domain.entity.song.TrackDomain
 import com.example.domain.repository.PlaylistRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 data class PlaylistUseCase(
     val getMyPlaylistUseCase: GetMyPlaylistUseCase,
     val getMyPlaylistFeedUseCase: GetMyPlaylistFeedUseCase,
@@ -33,6 +35,12 @@ class DeletePlaylistUseCase(
         return repository.deletePlaylist(id)
     }
 }
+
+/** Filters deleted playlists downstream of cachedIn so the underlying PagingData isn't collected twice. */
+fun Flow<PagingData<PlaylistMinimal>>.excludingDeleted(deletedIds: Flow<Set<String>>): Flow<PagingData<PlaylistMinimal>> =
+    combine(deletedIds) { playlists, deleted ->
+        if (deleted.isEmpty()) playlists else playlists.filter { it.id !in deleted }
+    }
 
 class GetMyPlaylistUseCase(
     private val repository: PlaylistRepository

@@ -16,6 +16,8 @@ import com.example.domain.usecase.RegisterUseCase
 import com.example.domain.util.NetworkState
 import com.example.vvinamp.ui.auth.FakeAuthRepository
 import com.example.vvinamp.ui.main.FakeAuthStore
+import com.example.vvinamp.ui.playlist.FakePlaylistRepository
+import com.example.vvinamp.ui.playlist.buildPlaylistUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -277,5 +279,41 @@ class HomeViewModelTest {
         assertEquals("user_789", fakeAuthStore.sessionFlow.value?.userId)
         assertEquals("music_fan", fakeAuthStore.sessionFlow.value?.username)
         assertEquals("music@example.com", fakeAuthStore.sessionFlow.value?.email)
+    }
+
+    @Test
+    fun `deleted playlists are filtered from listening history right away and after reload`() = runTest(testDispatcher) {
+        val fakePlaylistRepo = FakePlaylistRepository()
+        val deletedPlaylist = ListeningHistoryDomain(
+            id = "lh_pl_deleted",
+            playedAt = "2026-11-29T10:00:00Z",
+            progress = 0,
+            contentTypeDomain = ContentTypeDomain.PLAYLIST,
+            contentId = "pl_1",
+            contentImage = emptyList(),
+            contentName = "Deleted Playlist",
+            contentSubtitle = "Joel"
+        )
+        val sameIdTrack = deletedPlaylist.copy(id = "lh_track_keep", contentTypeDomain = ContentTypeDomain.TRACK)
+        fakeHistoryRepository.resultToReturn = Result.success(listOf(deletedPlaylist, sameIdTrack))
+
+        val viewModel = HomeViewModel(
+            networkMonitor = fakeNetworkMonitor,
+            historyUseCase = historyUseCase,
+            authUseCases = authUseCases,
+            authStore = fakeAuthStore,
+            playlistUseCase = buildPlaylistUseCase(fakePlaylistRepo)
+        )
+        viewModel.getListeningHistory()
+        advanceUntilIdle()
+        assertEquals(listOf(deletedPlaylist, sameIdTrack), viewModel.uiState.value.listHistory)
+
+        fakePlaylistRepo.deletedPlaylistIds.value = setOf("pl_1")
+        advanceUntilIdle()
+        assertEquals(listOf(sameIdTrack), viewModel.uiState.value.listHistory)
+
+        viewModel.getListeningHistory()
+        advanceUntilIdle()
+        assertEquals(listOf(sameIdTrack), viewModel.uiState.value.listHistory)
     }
 }

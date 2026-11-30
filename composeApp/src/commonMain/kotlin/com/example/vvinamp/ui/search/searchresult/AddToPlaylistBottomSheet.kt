@@ -27,6 +27,7 @@ import com.example.vvinamp.ui.theme.PhoneColumnMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +56,10 @@ fun AddToPlaylistBottomSheet(
     onPlaylistSelected: (playlistId: String, playlistTitle: String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    LaunchedEffect(Unit) {
+        if (playlists.loadState.refresh !is LoadState.Loading) playlists.refresh()
+    }
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(

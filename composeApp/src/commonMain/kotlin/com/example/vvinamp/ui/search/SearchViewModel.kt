@@ -8,6 +8,7 @@ import com.example.domain.entity.search.SearchItemDomain
 import com.example.domain.repository.SearchRepository
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.usecase.PlaylistUseCase
+import com.example.domain.usecase.excludingDeleted
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -30,8 +31,11 @@ class SearchViewModel(
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState
 
-    val myPlaylists: Flow<PagingData<PlaylistMinimal>> = (playlistUseCase?.getMyPlaylistUseCase?.invoke() ?: emptyFlow())
-        .cachedIn(viewModelScope)
+    val myPlaylists: Flow<PagingData<PlaylistMinimal>> = playlistUseCase?.let {
+        it.getMyPlaylistUseCase.invoke()
+            .cachedIn(viewModelScope)
+            .excludingDeleted(it.deletePlaylistUseCase.deletedIds)
+    } ?: emptyFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     val searchResults: Flow<PagingData<SearchItemDomain>> = _uiState

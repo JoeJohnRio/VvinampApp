@@ -9,11 +9,15 @@ import androidx.paging.cachedIn
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.entity.song.TrackDomain
 import com.example.domain.usecase.PlaylistUseCase
+import com.example.domain.usecase.excludingDeleted
 import com.example.vvinamp.util.isDuplicateTrackError
 import com.example.vvinamp.util.showToast
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Adds a song, or every song on an album, to one of the user's playlists. */
@@ -29,8 +33,13 @@ class AddToPlaylistViewModel(
     private val _isAdding = MutableStateFlow(false)
     val isAdding = _isAdding.asStateFlow()
 
-    val myPlaylists: Flow<PagingData<PlaylistMinimal>> =
-        useCase.getMyPlaylistUseCase.invoke().cachedIn(viewModelScope)
+    private val session = MutableStateFlow(0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val myPlaylists: Flow<PagingData<PlaylistMinimal>> = session
+        .flatMapLatest { useCase.getMyPlaylistUseCase.invoke() }
+        .cachedIn(viewModelScope)
+        .excludingDeleted(useCase.deletePlaylistUseCase.deletedIds)
 
     private val _album = MutableStateFlow<SearchItemDomain.AlbumSearch?>(null)
     /** The album the playlist picker is open for; picking a playlist adds all its songs. */
@@ -47,6 +56,12 @@ class AddToPlaylistViewModel(
     fun dismiss() {
         _track.value = null
         _album.value = null
+    }
+
+    /** Closes the sheet and drops cached playlists from the previous account on logout. */
+    fun clear() {
+        dismiss()
+        session.update { it + 1 }
     }
 
     fun add(playlistId: String, playlistTitle: String) {

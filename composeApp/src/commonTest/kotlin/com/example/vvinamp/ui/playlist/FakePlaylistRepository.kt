@@ -31,8 +31,13 @@ class FakePlaylistRepository : PlaylistRepository {
         return createPlaylistResult
     }
 
-    override fun getMyPlaylists(pageSize: Int): Flow<PagingData<PlaylistMinimal>> =
-        flowOf(PagingData.empty())
+    var getMyPlaylistsCallCount: Int = 0
+    var myPlaylistsFlow: Flow<PagingData<PlaylistMinimal>> = flowOf(PagingData.empty())
+
+    override fun getMyPlaylists(pageSize: Int): Flow<PagingData<PlaylistMinimal>> {
+        getMyPlaylistsCallCount++
+        return myPlaylistsFlow
+    }
 
     override fun getPlaylistsByUser(userId: String, pageSize: Int): Flow<PagingData<PlaylistMinimal>> =
         flowOf(PagingData.empty())

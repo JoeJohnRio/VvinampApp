@@ -40,7 +40,7 @@ val commonViewModelModule = module {
         SettingsViewModel(get()) {
             get<PlaybackViewModel>().onEvent(PlaybackUiEvent.SignedOut)
             get<FollowViewModel>().clear()
-            get<AddToPlaylistViewModel>().dismiss()
+            get<AddToPlaylistViewModel>().clear()
         }
     }
 }
