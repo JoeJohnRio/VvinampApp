@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.vvinamp.util.usageNote
+import com.example.vvinamp.util.trackVisit
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -108,6 +109,7 @@ fun AuthPage(
                     textColor = MaterialTheme.colorScheme.onPrimary,
                     enabled = !isLoggingIn,
                     onClick = {
+                        trackVisit("guest_login")
                         viewModel.login(
                             userCred = User(
                                 email = "joel@joel.joel",

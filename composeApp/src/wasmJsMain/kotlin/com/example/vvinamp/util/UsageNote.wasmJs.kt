@@ -1,4 +1,4 @@
 package com.example.vvinamp.util
 
-// index.html loads Vercel Web Analytics, which is cookieless and records no personal data.
-actual val usageNote: String? = "This demo counts visits by country and device.\nNo cookies, no personal data."
+// Vercel Web Analytics (index.html) and the visit log (VisitTracker) are cookieless and keep no IP addresses.
+actual val usageNote: String? = "This demo records anonymous visits (city, device, songs played).\nNo cookies. IP geolocation by DB-IP."

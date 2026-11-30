@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.navigationbar
 
 import com.example.vvinamp.ui.home.artist.FollowViewModel
 import org.koin.compose.koinInject
+import com.example.vvinamp.util.trackVisit
 import com.example.vvinamp.util.shareTarget
 import com.example.vvinamp.util.share
 import com.example.vvinamp.ui.main.player.shareCurrentSong
@@ -102,6 +103,15 @@ fun MainScreenContainer(
     }
 
     // The mini bar is too small for YouTube's minimum player size, so collapsing pauses the song.
+    // Visit stats (web only): a song counts once it actually plays, and the full player each time it opens.
+    val playingTrack = playbackUiState.currentTrack?.takeIf { playbackUiState.isPlaying }
+    LaunchedEffect(playingTrack?.id) {
+        playingTrack?.let { trackVisit("play", "${it.title} – ${it.artistName}") }
+    }
+    LaunchedEffect(isPlayerExpanded) {
+        if (isPlayerExpanded) trackVisit("open_player")
+    }
+
     LaunchedEffect(embedId, isPlayerExpanded) {
         if (embedId != null) playbackViewModel.onEvent(PlaybackUiEvent.SetEmbedPaused(!isPlayerExpanded))
     }

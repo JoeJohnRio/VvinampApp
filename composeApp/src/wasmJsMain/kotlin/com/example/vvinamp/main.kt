@@ -1,5 +1,6 @@
 package com.example.vvinamp
 
+import com.example.vvinamp.util.trackVisit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -29,6 +30,7 @@ import com.example.vvinamp.ui.theme.PhoneColumnMaxWidth
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class)
 fun main() {
     initKoin()
+    trackVisit("open")
     SingletonImageLoader.setSafe { context ->
         ImageLoader.Builder(context)
             .components {
