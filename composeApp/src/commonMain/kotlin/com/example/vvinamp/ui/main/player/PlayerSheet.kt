@@ -101,6 +101,8 @@ fun PlayerSheet(
     onAddToPlaylist: () -> Unit = {},
     isFollowingArtist: Boolean? = null,
     onFollowArtist: () -> Unit = {},
+    // False while a sheet is open over the player, so Escape or Back closes that sheet, not the player.
+    isBackEnabled: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
     val entranceOffset = remember { Animatable(0f) }
@@ -112,7 +114,7 @@ fun PlayerSheet(
     // handling below owns. The sheet's own drag handling then only misreads those presses, so it's off.
     var usingMouse by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = state.targetValue == BottomSheetState.EXPANDED) {
+    BackHandler(enabled = isBackEnabled && state.targetValue == BottomSheetState.EXPANDED) {
         // When the back button is pressed, animate the sheet to collapsed
         scope.launch {
             state.animateTo(BottomSheetState.COLLAPSED)

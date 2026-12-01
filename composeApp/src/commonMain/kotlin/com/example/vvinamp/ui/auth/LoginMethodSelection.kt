@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import com.example.vvinamp.navigation.router.AuthRouter
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.widget.ButtonSolid
+import com.example.vvinamp.ui.widget.TopBarCustom
 import com.example.vvinamp.util.preview.PreviewTheme
 import com.example.vvinamp.util.preview.navigatorDummy
 
@@ -30,27 +32,33 @@ import com.example.vvinamp.util.preview.navigatorDummy
 fun LoginMethodSelectionPage(
     authRouter: AuthRouter
 ) {
-    Column(
-        modifier = Modifier
-            .background(color = MaterialTheme.colorScheme.onPrimary),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        ImageTextRegister(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.6f),
-            titleText = previewSafeString(Res.string.title_sign_up_to_start_listening, "Sign up to start listening")
-        )
-
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.onPrimary,
+        topBar = { TopBarCustom(title = "", onBackClick = { authRouter.navigateBack() }) }
+    ) { contentPadding ->
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp)
-                .weight(0.5f)
+                .padding(contentPadding)
+                .background(color = MaterialTheme.colorScheme.onPrimary),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            LoginSelectionButtons(
-                mainRouter = authRouter
+            ImageTextRegister(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(0.6f),
+                titleText = previewSafeString(Res.string.title_sign_up_to_start_listening, "Sign up to start listening")
             )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp)
+                    .weight(0.5f)
+            ) {
+                LoginSelectionButtons(
+                    mainRouter = authRouter
+                )
+            }
         }
     }
 }

@@ -15,6 +15,7 @@ fun GetAlbumQuery.Album.toDomain(): AlbumDomain {
         tracks = tracks.map { it.toDomain(coverArt.orEmpty()) },
         trackCount = trackCount,
         totalDuration = totalDuration,
+        artistId = artistId,
     )
 }
 

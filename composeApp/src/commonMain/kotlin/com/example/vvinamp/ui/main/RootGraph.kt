@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.example.domain.entity.SessionState
+import com.example.vvinamp.navigation.BindBrowserNavigation
 import com.example.vvinamp.navigation.NavigationState
 import com.example.vvinamp.navigation.Navigator
 import com.example.vvinamp.navigation.graph.AuthDestination
@@ -67,6 +68,7 @@ fun EntryProviderScope<NavKey>.RootGraph(
         val authNavigator = remember { Navigator(navigationStateAuth) }
 
         val authRouter = AuthRouter(authNavigator)
+        BindBrowserNavigation(authNavigator, navigationStateAuth, signInFlow = true)
 
         val entryProviderAuth = entryProvider {
             AuthGraph(authRouter, routerRoot)

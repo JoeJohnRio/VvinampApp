@@ -3,6 +3,7 @@ import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +52,7 @@ fun AlbumDetailComponent(
     onPlayClick: () -> Unit = {},
     onShareClick: () -> Unit = {},
     onAddClick: () -> Unit = {},
+    onArtistClick: (String) -> Unit = {},
     isShuffle: Boolean = false
 ) {
     Column(
@@ -59,9 +61,11 @@ fun AlbumDetailComponent(
             .fillMaxWidth()
     ) {
         Spacer(Modifier.height(8.dp))
+        val artistId = data?.artistId
         Row(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .then(if (artistId != null) Modifier.clickable { onArtistClick(artistId) } else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(

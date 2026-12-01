@@ -212,6 +212,7 @@ fun AlbumContent(
                         onShareClick = {
                             uiState.album?.let { share(ShareTarget.Album(it.id, it.title, it.artistName)) }
                         },
+                        onArtistClick = { bottomNavRouter.navigateToArtistPage(it) },
                         onPlayClick = onPlayClick,
                         onShuffleClick = onShuffleClick,
                         isShuffle = playbackUiState.isShuffle,

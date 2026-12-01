@@ -65,7 +65,7 @@ fun TopBar(
                         onSettingsClick()
                     }
                 ) {
-                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Dark Mode")
+                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
                 }
             }
         )

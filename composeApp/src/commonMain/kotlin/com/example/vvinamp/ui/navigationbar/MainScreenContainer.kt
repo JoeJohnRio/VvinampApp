@@ -236,7 +236,8 @@ fun MainScreenContainer(
                 PlayingFrom.ARTIST -> openFromPlayer { bottomNavRouter.navigateToArtistPage(id) }
             }
         },
-        onAddToPlaylist = { playbackUiState.currentTrack?.let { addToPlaylistViewModel.open(it) } }
+        onAddToPlaylist = { playbackUiState.currentTrack?.let { addToPlaylistViewModel.open(it) } },
+        isBackEnabled = !playbackUiState.isTrackOptionSheet && !playbackUiState.isSleepTimerSheetVisible
     )
 
 //    ScrimAlphaBoxAnchored(trackOptionState)

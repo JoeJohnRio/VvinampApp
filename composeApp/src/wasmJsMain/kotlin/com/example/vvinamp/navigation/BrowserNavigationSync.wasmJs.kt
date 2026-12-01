@@ -57,7 +57,8 @@ private fun routeFromHash(hash: String): NavKey? {
 @Composable
 actual fun BindBrowserNavigation(
     navigator: Navigator,
-    navigationState: NavigationState
+    navigationState: NavigationState,
+    signInFlow: Boolean
 ) {
     var previousDepth by remember { mutableIntStateOf(1) }
     // Read before the effects below rewrite the URL.
@@ -88,22 +89,30 @@ actual fun BindBrowserNavigation(
 
     // Going deeper adds a history entry; any other move just updates the URL so it never goes stale.
     LaunchedEffect(currentRoute, currentDepth) {
-        if (currentDepth > previousDepth) {
-            pushBrowserHistory(currentRoute.toUrl())
+        val url = if (signInFlow) {
+            val link = routeFromHash(window.location.hash)
+            val isSharedLink = link is BottomNavDestination.PlaylistDetail || link is BottomNavDestination.Album || link is BottomNavDestination.Artist
+            if (isSharedLink) window.location.hash else window.location.pathname
         } else {
-            replaceBrowserHistory(currentRoute.toUrl())
+            currentRoute.toUrl()
+        }
+        if (currentDepth > previousDepth) {
+            pushBrowserHistory(url)
+        } else {
+            replaceBrowserHistory(url)
         }
         previousDepth = currentDepth
     }
 
     // 3. After a reload, reopen the screen the URL points to.
     LaunchedEffect(Unit) {
-        routeFromHash(hashOnLoad)?.let { navigator.navigate(it) }
+        if (!signInFlow) routeFromHash(hashOnLoad)?.let { navigator.navigate(it) }
     }
 
     // 4. A link pasted into the open tab, such as a shared one, changes only the hash. The app's own URL
     //    updates go through pushState and replaceState, which don't fire this event.
     DisposableEffect(navigator) {
+        if (signInFlow) return@DisposableEffect onDispose { }
         val handleHashChange: (Event) -> Unit = {
             routeFromHash(window.location.hash)?.let { navigator.navigate(it) }
         }

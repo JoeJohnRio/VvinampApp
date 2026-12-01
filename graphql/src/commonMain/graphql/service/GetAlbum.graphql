@@ -2,6 +2,7 @@ query GetAlbum($id: ID!) {
   album(id: $id) {
     id
     title
+    artistId
     artistName
     artistImage
     releaseDate

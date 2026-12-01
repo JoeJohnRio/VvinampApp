@@ -13,6 +13,8 @@ data class AlbumDomain(
     val tracks: List<SimplifiedTrackDomain>,
     val trackCount: Int,
     val totalDuration: Int,
+    // Null when the album has no artist; the artist name then isn't a link.
+    val artistId: String? = null,
 )
 
 val dummyAlbumDomain = AlbumDomain(
