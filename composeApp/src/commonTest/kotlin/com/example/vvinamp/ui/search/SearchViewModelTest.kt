@@ -73,6 +73,7 @@ class SearchViewModelTest {
     @Test
     fun `blank search input does not emit search results or call repository`() = runTest(testDispatcher) {
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("   ")
             advanceTimeBy(1000)
 
@@ -86,6 +87,7 @@ class SearchViewModelTest {
     @Test
     fun `typing alone does not search YouTube`() = runTest(testDispatcher) {
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("Michael")
             advanceTimeBy(1000)
 
@@ -97,6 +99,7 @@ class SearchViewModelTest {
     @Test
     fun `submitting searches YouTube with the trimmed text`() = runTest(testDispatcher) {
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("  Michael Jackson ")
             viewModel.onSearchSubmit()
             advanceTimeBy(1)
@@ -114,6 +117,7 @@ class SearchViewModelTest {
         viewModel.onSearchTypeChanged(SearchType.CATALOG)
 
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("M")
             advanceTimeBy(200)
 
@@ -162,6 +166,7 @@ class SearchViewModelTest {
         viewModel.onSearchTypeChanged(SearchType.CATALOG)
 
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("Rock with You")
             advanceTimeBy(600)
 
@@ -182,6 +187,7 @@ class SearchViewModelTest {
         viewModel.onSearchTypeChanged(SearchType.YOUTUBE)
 
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("Billie Jean live")
             viewModel.onSearchSubmit()
             advanceTimeBy(600)
@@ -201,6 +207,7 @@ class SearchViewModelTest {
     @Test
     fun `distinctUntilChanged does not re-trigger repository when same query is submitted`() = runTest(testDispatcher) {
         viewModel.searchResults.test {
+            awaitItem() // the empty list
             viewModel.onSearchInput("Smooth Criminal")
             viewModel.onSearchSubmit()
             advanceTimeBy(600)
@@ -213,6 +220,25 @@ class SearchViewModelTest {
 
             expectNoEvents()
             assertEquals(1, fakeRepository.ytApiCallCount)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `clearing the search empties the results right away`() = runTest(testDispatcher) {
+        viewModel.onSearchTypeChanged(SearchType.CATALOG)
+        viewModel.onSearchInput("Thriller")
+
+        viewModel.searchResults.test {
+            advanceTimeBy(600)
+            awaitItem()
+
+            viewModel.onSearchInput("")
+            advanceTimeBy(1)
+
+            assertNotNull(awaitItem())
+            assertEquals(1, fakeRepository.searchCallCount)
 
             cancelAndIgnoreRemainingEvents()
         }

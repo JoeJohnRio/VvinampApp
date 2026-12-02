@@ -2,6 +2,8 @@ package com.example.vvinamp.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.example.domain.entity.search.SearchItemDomain
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,11 +44,11 @@ class SearchViewModel(
     val searchResults: Flow<PagingData<SearchItemDomain>> = _uiState
         .map { it.activeQuery to it.searchType }
         .distinctUntilChanged()
-        .debounce { (_, searchType) ->
-            if (searchType == SearchType.CATALOG) CATALOG_DEBOUNCE_MS else 0L
+        .debounce { (searchText, searchType) ->
+            if (searchType == SearchType.CATALOG && searchText.isNotBlank()) CATALOG_DEBOUNCE_MS else 0L
         }
         .flatMapLatest { (searchText, searchType) ->
-            if (searchText.isBlank()) return@flatMapLatest emptyFlow()
+            if (searchText.isBlank()) return@flatMapLatest flowOf(NO_RESULTS)
 
             when (searchType) {
                 SearchType.CATALOG -> repository.search(
@@ -149,5 +152,14 @@ class SearchViewModel(
 
     private companion object {
         const val CATALOG_DEBOUNCE_MS = 500L
+
+        // Clears the list. Marked as loading so the next search shows the spinner, not "No results", while it waits.
+        val NO_RESULTS = PagingData.empty<SearchItemDomain>(
+            LoadStates(
+                refresh = LoadState.Loading,
+                prepend = LoadState.NotLoading(endOfPaginationReached = false),
+                append = LoadState.NotLoading(endOfPaginationReached = false)
+            )
+        )
     }
 }
