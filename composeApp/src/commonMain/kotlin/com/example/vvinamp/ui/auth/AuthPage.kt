@@ -132,8 +132,9 @@ fun AuthPage(
                 ButtonOutlined(
                     text = "Log in",
                     modifier = Modifier.fillMaxWidth(),
+                    // Email is the only way to log in, so this skips the method screen and opens the form.
                     onClick = {
-                        authRouter.navigateToLoginMethodSelectionPage()
+                        authRouter.navigateToLoginEmailPage()
                     }
                 )
 

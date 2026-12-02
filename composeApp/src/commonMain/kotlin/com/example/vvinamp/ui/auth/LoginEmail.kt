@@ -100,7 +100,7 @@ fun LoginEmailPage(
         containerColor = MaterialTheme.colorScheme.onPrimary,
         topBar = {
             TopBarCustom(
-                title = previewSafeString(Res.string.title_login, "Login"),
+                title = previewSafeString(Res.string.title_login, "Log in"),
                 onBackClick = {
                     authRouter.navigateBack()
                 }
