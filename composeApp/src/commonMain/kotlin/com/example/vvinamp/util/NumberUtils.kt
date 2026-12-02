@@ -15,6 +15,19 @@ fun Int.addCommas(): String {
     return builder.reverse().toString()
 }
 
+/** Turns 150,423,000 into "150.4M". Cuts instead of rounding, so 999,999 stays "999.9K". */
+fun Long.toCompactLabel(): String {
+    val (unit, suffix) = when {
+        this >= 1_000_000_000 -> 1_000_000_000L to "B"
+        this >= 1_000_000 -> 1_000_000L to "M"
+        this >= 1_000 -> 1_000L to "K"
+        else -> return toString()
+    }
+    val whole = this / unit
+    val tenth = this % unit * 10 / unit
+    return if (tenth == 0L) "$whole$suffix" else "$whole.$tenth$suffix"
+}
+
 fun Int.toMinutes(): Int {
     return this / 60
 }

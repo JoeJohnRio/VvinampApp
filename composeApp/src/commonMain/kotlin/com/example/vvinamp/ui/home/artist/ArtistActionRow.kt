@@ -46,7 +46,7 @@ import com.example.domain.entity.artist.artistProfileDummy
 
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.widget.ButtonVariableOutlined
-import com.example.vvinamp.util.ListenerUtils
+import com.example.vvinamp.util.toCompactLabel
 import com.example.vvinamp.util.preview.PreviewTheme
 import com.example.vvinamp.util.preview.previewSafePainter
 
@@ -72,7 +72,7 @@ fun ArtistActionsRow(
     ) {
         Text(
             modifier = Modifier.padding(vertical = 8.dp),
-            text = "${ListenerUtils.formatCompact(artistProfile.monthlyListeners.toLong())} monthly listeners",
+            text = "${artistProfile.monthlyListeners.toLong().toCompactLabel()} monthly listeners",
             style = TSDisplayMediumWhite().copy(
                 fontSize = 12.sp
             )

@@ -33,7 +33,7 @@ import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
 import com.example.vvinamp.ui.widget.ButtonVariableOutlined
 import com.example.vvinamp.ui.widget.text.ExpandableText
-import com.example.vvinamp.util.ListenerUtils
+import com.example.vvinamp.util.toCompactLabel
 import com.example.vvinamp.util.orErrorNoText
 import com.example.vvinamp.util.preview.previewSafePainter
 
@@ -117,10 +117,10 @@ fun ArtistAboutDetail(
                 val streamCount = currentTrack?.streamCount
                 val monthlyListenersText = when {
                     listeners != null && listeners > 0L -> {
-                        "${ListenerUtils.formatCompact(listeners)} monthly listeners"
+                        "${listeners.toCompactLabel()} monthly listeners"
                     }
                     streamCount != null && streamCount > 0 -> {
-                        "${ListenerUtils.formatCompact(streamCount.toLong())} monthly listeners"
+                        "${streamCount.toLong().toCompactLabel()} monthly listeners"
                     }
                     else -> "Verified Artist"
                 }
