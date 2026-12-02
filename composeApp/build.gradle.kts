@@ -81,7 +81,6 @@ kotlin {
         androidMain.dependencies {
             implementation("org.jetbrains.compose.ui:ui-tooling:${libs.versions.composeMultiplatform.get()}")
             implementation(libs.koin.android)
-            implementation(libs.accompanist.systemuicontroller)
             implementation(libs.palette)
             implementation(libs.bundles.media3)
 

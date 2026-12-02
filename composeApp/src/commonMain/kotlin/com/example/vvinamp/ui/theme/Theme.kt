@@ -9,7 +9,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.dp
-import com.example.vvinamp.util.SetStatusBarColor
 
 // The layout is designed for phones: the web build centers the app in a column this wide, and bottom sheets match it.
 val PhoneColumnMaxWidth = 480.dp
@@ -82,8 +81,6 @@ fun AppTheme(
 //        lightColors
 //    }
     colors = vvinampDarkColorScheme
-
-    SetStatusBarColor(color = vvinampDarkColorScheme.primary)
 
     MaterialTheme(
         colorScheme = colors,
