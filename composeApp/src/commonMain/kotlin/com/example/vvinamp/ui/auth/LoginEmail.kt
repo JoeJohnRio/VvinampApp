@@ -31,7 +31,6 @@ import com.example.vvinamp.ui.auth.viewmodel.AuthViewModel
 import com.example.vvinamp.ui.theme.AppColours
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
-import com.example.vvinamp.ui.widget.ButtonVariableOutlined
 import com.example.vvinamp.ui.widget.ButtonVariableSizeSolid
 import com.example.vvinamp.ui.widget.SnackbarStyledHost
 import com.example.vvinamp.ui.widget.TextFieldNormal
@@ -49,7 +48,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import vvinampapp.composeapp.generated.resources.Res
 import vvinampapp.composeapp.generated.resources.label_log_in
-import vvinampapp.composeapp.generated.resources.label_login_without_password
 import vvinampapp.composeapp.generated.resources.title_email_or_username
 import vvinampapp.composeapp.generated.resources.title_login
 import vvinampapp.composeapp.generated.resources.title_password
@@ -62,9 +60,7 @@ fun LoginEmailPage(
     viewModel: AuthViewModel = koinViewModel(),
 ) {
     val loginState by viewModel.loginState.collectAsState()
-    val session by viewModel.session.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val token: String? = session?.accessToken
 
     LaunchedEffect(loginState) {
         when (loginState) {
@@ -84,7 +80,7 @@ fun LoginEmailPage(
 
             is UiState.Success -> {
                 snackbarHostState.showSnackbar(
-                    message = "Login Success ${token}",
+                    message = "Logged in",
                 )
             }
         }
@@ -176,25 +172,6 @@ fun LoginEmailPage(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                ButtonVariableOutlined(
-                    modifier = Modifier.padding(top = 24.dp),
-                    text = previewSafeString(Res.string.label_login_without_password, "Log in without password"),
-                    textStyle = TSDisplayMediumWhite().copy(
-                        fontSize = 8.sp
-                    ),
-                    containerColor = MaterialTheme.colorScheme.onPrimary,
-                    enabled = email.isNotEmpty(),
-                    onClick = {
-                        parentMainRouter.navigateToRootNav()
-                    },
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    buttonHeight = 24.dp
-                )
-            }
         }
 
     }
