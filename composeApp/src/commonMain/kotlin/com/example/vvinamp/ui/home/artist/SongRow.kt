@@ -41,6 +41,7 @@ import coil3.compose.rememberAsyncImagePainter
 import com.example.domain.entity.song.TrackDomain
 import com.example.domain.entity.song.topSongsDummy
 
+import com.example.vvinamp.util.addCommas
 import com.example.vvinamp.ui.main.playback.PlaybackUiState
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.widget.ButtonVariableOutlined
@@ -111,7 +112,7 @@ fun SongRow(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = song.streamCount.toString(),
+                text = song.streamCount.addCommas(),
                 color = Color.Gray,
                 style = TSDisplayMediumWhite().copy(
                     fontSize = 12.sp,
