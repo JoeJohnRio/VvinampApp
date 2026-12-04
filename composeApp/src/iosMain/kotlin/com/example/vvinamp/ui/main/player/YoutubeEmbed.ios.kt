@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 actual fun YoutubeEmbed(
     videoId: String,
     isPaused: Boolean,
+    command: Int,
     onPlayingChange: (Boolean) -> Unit,
     onEnded: () -> Unit,
     onError: (Int) -> Unit,

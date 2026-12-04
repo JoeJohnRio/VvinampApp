@@ -28,5 +28,8 @@ data class PlaybackUiState(
     val playingFrom: PlayingFrom? = null,
     // Bumped each time a YouTube song is started, so starting the same song again makes a fresh player.
     val embedSession: Int = 0,
-    val embedPositionSeconds: Int = 0
+    val embedPositionSeconds: Int = 0,
+    // Bumped on each play/pause tap. The video can also be paused with YouTube's own controls, which
+    // leaves isEmbedPaused unchanged, so the flag alone can't tell the player to act again.
+    val embedCommand: Int = 0
 )

@@ -12,6 +12,7 @@ import androidx.media3.ui.compose.indicators.ProgressIndicator
 @Composable
 actual fun CustomProgressSlider(
     player: Any?,
+    dragProgress: MutableState<Float?>,
     modifier: Modifier
 ) {
     val realPlayer = player as? Player ?: return
@@ -22,18 +23,12 @@ actual fun CustomProgressSlider(
         player = realPlayer,
         totalTickCount = sliderWidthPx
     ) {
-        var isDragging by remember { mutableStateOf(false) }
-        var seekPosition by remember { mutableFloatStateOf(0f) }
-
         PlayerSeekBar(
-            value = if (isDragging) seekPosition else currentPositionProgress,
-            onValueChange = { newValue ->
-                isDragging = true
-                seekPosition = newValue
-            },
+            value = dragProgress.value ?: currentPositionProgress,
+            onValueChange = { dragProgress.value = it },
             onValueChangeFinished = {
-                updateCurrentPositionProgress(seekPosition)
-                isDragging = false
+                dragProgress.value?.let { updateCurrentPositionProgress(it) }
+                dragProgress.value = null
             },
             modifier = modifier.onSizeChanged { size -> sliderWidthPx = size.width },
             enabled = changingProgressEnabled,

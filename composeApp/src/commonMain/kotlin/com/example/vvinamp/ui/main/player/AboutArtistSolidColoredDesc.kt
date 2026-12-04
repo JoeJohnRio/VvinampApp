@@ -114,19 +114,14 @@ fun ArtistAboutDetail(
                 Spacer(Modifier.height(4.dp))
 
                 val listeners = currentTrack?.artistMonthlyListeners
-                val streamCount = currentTrack?.streamCount
-                val monthlyListenersText = when {
-                    listeners != null && listeners > 0L -> {
-                        "${listeners.toCompactLabel()} monthly listeners"
-                    }
-                    streamCount != null && streamCount > 0 -> {
-                        "${streamCount.toLong().toCompactLabel()} monthly listeners"
-                    }
-                    else -> "Verified Artist"
+                val totalPlaysText = if (listeners != null && listeners > 0L) {
+                    "${listeners.toCompactLabel()} total plays"
+                } else {
+                    "Verified Artist"
                 }
 
                 Text(
-                    text = monthlyListenersText,
+                    text = totalPlaysText,
                     style = TSDisplayMediumWhite().copy(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.surfaceBright

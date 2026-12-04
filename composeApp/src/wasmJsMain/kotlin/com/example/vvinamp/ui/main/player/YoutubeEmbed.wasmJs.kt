@@ -15,7 +15,7 @@ import kotlinx.browser.document
 import org.w3c.dom.HTMLElement
 
 @JsFun(
-    """(container, videoId, startSeconds, onState, onError, onTime) => {
+    """(container, videoId, startSeconds, autoplay, onState, onError, onTime) => {
         container.style.width = '100%';
         container.style.height = '100%';
         const target = document.createElement('div');
@@ -25,7 +25,7 @@ import org.w3c.dom.HTMLElement
                 width: '100%',
                 height: '100%',
                 videoId,
-                playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: startSeconds, origin: window.location.origin },
+                playerVars: { autoplay: autoplay ? 1 : 0, playsinline: 1, rel: 0, start: startSeconds, origin: window.location.origin },
                 events: {
                     // A pause asked for before the player was ready would otherwise be lost.
                     onReady: (event) => { if (container.vvinampWantPaused) event.target.pauseVideo(); },
@@ -35,7 +35,8 @@ import org.w3c.dom.HTMLElement
             });
             container.vvinampTimer = setInterval(() => {
                 const player = container.vvinampPlayer;
-                if (player && player.getCurrentTime) onTime(Math.floor(player.getCurrentTime()));
+                // Before it starts, the player reports 0, which would lose the saved position.
+                if (player && player.getPlayerState && [1, 2].includes(player.getPlayerState())) onTime(Math.floor(player.getCurrentTime()));
             }, 1000);
         };
         if (window.YT && window.YT.Player) {
@@ -53,6 +54,7 @@ private external fun createYoutubePlayer(
     container: HTMLElement,
     videoId: String,
     startSeconds: Int,
+    autoplay: Boolean,
     onState: (Int) -> Unit,
     onError: (Int) -> Unit,
     onTime: (Int) -> Unit,
@@ -87,6 +89,7 @@ private external fun destroyYoutubePlayer(container: HTMLElement)
 actual fun YoutubeEmbed(
     videoId: String,
     isPaused: Boolean,
+    command: Int,
     onPlayingChange: (Boolean) -> Unit,
     onEnded: () -> Unit,
     onError: (Int) -> Unit,
@@ -108,6 +111,7 @@ actual fun YoutubeEmbed(
                     container = container,
                     videoId = videoId,
                     startSeconds = startSeconds,
+                    autoplay = !isPaused,
                     onState = { state ->
                         dispatchYoutubeState(state, currentOnPlayingChange, currentOnEnded)
                     },
@@ -124,7 +128,7 @@ actual fun YoutubeEmbed(
             },
         )
 
-        LaunchedEffect(isPaused) {
+        LaunchedEffect(isPaused, command) {
             setYoutubePaused(container, isPaused)
         }
     }

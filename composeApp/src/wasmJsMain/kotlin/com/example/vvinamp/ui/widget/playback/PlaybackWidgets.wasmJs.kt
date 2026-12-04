@@ -51,14 +51,16 @@ fun Double.formatAsTime(): String {
 @Composable
 actual fun CustomPositionText(
     player: Any?,
+    dragProgress: Float?,
     color: Color
 ) {
     val audio = player as? HTMLAudioElement ?: return
     val position = rememberAudioPosition(audio)
+    val duration = rememberAudioDuration(audio)
     val finalColor = if (color == Color.Unspecified) MaterialTheme.colorScheme.inversePrimary else color
 
     Text(
-        text = position.formatAsTime(),
+        text = (dragProgress?.let { it * duration } ?: position).formatAsTime(),
         color = finalColor,
         style = TSLabelMediumWhite().copy(fontSize = 12.sp)
     )
@@ -83,26 +85,21 @@ actual fun CustomDurationText(
 @Composable
 actual fun CustomProgressSlider(
     player: Any?,
+    dragProgress: MutableState<Float?>,
     modifier: Modifier
 ) {
     val audio = player as? HTMLAudioElement ?: return
     val position = rememberAudioPosition(audio)
     val duration = rememberAudioDuration(audio)
 
-    var isDragging by remember { mutableStateOf(false) }
-    var dragValue by remember { mutableFloatStateOf(0f) }
-
     val currentProgress = if (duration > 0) (position / duration).toFloat() else 0f
 
     PlayerSeekBar(
-        value = if (isDragging) dragValue else currentProgress,
-        onValueChange = {
-            isDragging = true
-            dragValue = it
-        },
+        value = dragProgress.value ?: currentProgress,
+        onValueChange = { dragProgress.value = it },
         onValueChangeFinished = {
-            audio.currentTime = (dragValue * duration)
-            isDragging = false
+            dragProgress.value?.let { audio.currentTime = it * duration }
+            dragProgress.value = null
         },
         modifier = modifier
     )

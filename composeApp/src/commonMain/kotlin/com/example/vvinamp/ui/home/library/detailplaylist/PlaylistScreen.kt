@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.snapshotFlow
 import com.example.vvinamp.ui.main.playback.PlayingFrom
@@ -141,6 +142,7 @@ fun PlaylistScreen(
     }
 
     if (uiState.isDeleteConfirmVisible) {
+        KeepYoutubeTileClear()
         AlertDialog(
             onDismissRequest = { viewModel.onEvent(PlaylistUiEvent.onDismissDeletePlaylist) },
             title = { Text("Delete this playlist?") },

@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.home.library.detailplaylist.editplaylist
 
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,6 +78,7 @@ fun PlaylistEditScreen(
     }
 
     if (uiState.error != null) {
+        KeepYoutubeTileClear()
         AlertDialog(
             onDismissRequest = { viewModel.clearError() },
             title = { Text("Update Failed") },
@@ -188,6 +190,7 @@ fun EditPlaylistLibraryContent(
                 ReorderableItem(reorderableState, key = track.id) { isDragging ->
                     ItemPlaylistTrackEdit(
                         track = track,
+                        isDragging = isDragging,
                         draggableHandle = Modifier.draggableHandle(),
                         onEvent = { event ->
                             if (event is PlaylistEditUiEvent.OnDelete) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.PagingData
@@ -97,6 +98,7 @@ fun SearchResultsScreen(
         }
     }
 
+    val keyboard = LocalSoftwareKeyboardController.current
     ScreenWrapper(
         isLoading = uiState.isLoading,
         error = displayError,
@@ -111,6 +113,7 @@ fun SearchResultsScreen(
                     viewModel.onSearchInput(it)
                 },
                 onSearchSubmit = {
+                    keyboard?.hide()
                     viewModel.onSearchSubmit()
                 },
                 onSearchTypeChanged = {
@@ -130,6 +133,8 @@ fun SearchResultsScreen(
                     }
                 },
                 onItemClicked = { searchItem ->
+                    // Otherwise it stays open over the player.
+                    keyboard?.hide()
                     when (searchItem) {
                         is SearchItemDomain.TrackSearch -> {
                             // Queue the catalog songs loaded so far, starting at the tapped one.

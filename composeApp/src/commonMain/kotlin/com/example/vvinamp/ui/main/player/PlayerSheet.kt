@@ -37,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -56,7 +56,9 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Devices
@@ -68,6 +70,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.toSize
 
 import coil3.compose.AsyncImage
 
@@ -103,6 +106,8 @@ fun PlayerSheet(
     onFollowArtist: () -> Unit = {},
     // False while a sheet is open over the player, so Escape or Back closes that sheet, not the player.
     isBackEnabled: Boolean = true,
+    // Where the cover is on screen, so a YouTube song's video can be placed over it.
+    onCoverPositioned: (Rect) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val entranceOffset = remember { Animatable(0f) }
@@ -318,7 +323,7 @@ fun PlayerSheet(
             maxHeight = maxHeight,
             onOpenArtist = onOpenArtist,
             onOpenSource = onOpenSource,
-            isExpanded = state.targetValue == BottomSheetState.EXPANDED,
+            onCoverPositioned = onCoverPositioned,
             onAddToPlaylist = onAddToPlaylist,
             isFollowingArtist = isFollowingArtist,
             onFollowArtist = onFollowArtist
@@ -336,7 +341,7 @@ fun PlayerSheetContent(
     maxHeight: Dp,
     onOpenArtist: (String) -> Unit = {},
     onOpenSource: (PlayingFrom) -> Unit = {},
-    isExpanded: Boolean = true,
+    onCoverPositioned: (Rect) -> Unit = {},
     onAddToPlaylist: () -> Unit = {},
     isFollowingArtist: Boolean? = null,
     onFollowArtist: () -> Unit = {}
@@ -377,34 +382,17 @@ fun PlayerSheetContent(
             // one that runs into the title.
             val coverSize = min(this.maxWidth, this.maxHeight)
 
-            val embedId = uiState.youtubeEmbedId
-            // The video only exists while the player is open. YouTube's terms don't allow playing it hidden,
-            // and a fresh player on reopening gets the right size (one kept off-screen could come back shrunk).
-            if (embedId != null && isExpanded) {
-                key(uiState.embedSession) {
-                    // Square, because 16:9 at phone width falls below YouTube's 200x200 minimum.
-                    YoutubeEmbed(
-                        videoId = embedId,
-                        isPaused = uiState.isEmbedPaused,
-                        onPlayingChange = { onEvent(PlaybackUiEvent.OnEmbedPlayingChanged(it)) },
-                        onEnded = { onEvent(PlaybackUiEvent.OnEmbedEnded) },
-                        onError = { onEvent(PlaybackUiEvent.OnEmbedError(it)) },
-                        modifier = Modifier.size(coverSize),
-                        startSeconds = uiState.embedPositionSeconds,
-                        onPosition = { onEvent(PlaybackUiEvent.OnEmbedPosition(it)) }
-                    )
-                }
-            } else {
-                AsyncImage(
-                    model = uiState.currentTrack?.albumCoverUrl,
-                    contentDescription = null,
-                    placeholder = previewSafePainter(Res.drawable.bg_image),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(coverSize)
-                        .clip(RoundedCornerShape(8.dp))
-                )
-            }
+            // For a YouTube song, FloatingYoutubePlayer puts the video over this cover while the player is open.
+            AsyncImage(
+                model = uiState.currentTrack?.albumCoverUrl,
+                contentDescription = null,
+                placeholder = previewSafePainter(Res.drawable.bg_image),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(coverSize)
+                    .onGloballyPositioned { onCoverPositioned(Rect(it.positionInRoot(), it.size.toSize())) }
+                    .clip(RoundedCornerShape(8.dp))
+            )
         }
 
         Spacer(Modifier.weight(1f))

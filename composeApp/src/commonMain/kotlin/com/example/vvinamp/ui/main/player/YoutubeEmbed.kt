@@ -32,6 +32,8 @@ internal fun dispatchYoutubeState(
 expect fun YoutubeEmbed(
     videoId: String,
     isPaused: Boolean,
+    /** Changes whenever [isPaused] should be applied again, even if it has the same value. */
+    command: Int,
     onPlayingChange: (Boolean) -> Unit,
     onEnded: () -> Unit,
     onError: (Int) -> Unit,

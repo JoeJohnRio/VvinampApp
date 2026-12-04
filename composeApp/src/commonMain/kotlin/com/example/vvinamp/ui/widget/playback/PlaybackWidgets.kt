@@ -13,15 +13,18 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** [dragProgress] is where the seek bar is being dragged to, 0f..1f, or null when it isn't being dragged. */
 @Composable
 expect fun CustomPositionText(
     player: Any?,
+    dragProgress: Float?,
     color: Color = Color.Unspecified
 )
 
@@ -34,6 +37,7 @@ expect fun CustomDurationText(
 @Composable
 expect fun CustomProgressSlider(
     player: Any?,
+    dragProgress: MutableState<Float?>,
     modifier: Modifier = Modifier
 )
 

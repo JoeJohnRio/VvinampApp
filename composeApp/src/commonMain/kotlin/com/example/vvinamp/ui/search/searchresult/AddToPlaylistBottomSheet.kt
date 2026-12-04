@@ -1,6 +1,6 @@
 package com.example.vvinamp.ui.search.searchresult
 
-import androidx.compose.foundation.background
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,13 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import com.example.vvinamp.ui.theme.PhoneColumnMaxWidth
@@ -31,21 +28,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import coil3.compose.AsyncImage
 import com.example.domain.entity.playlist.PlaylistMinimal
 import com.example.domain.entity.search.SearchItemDomain
+import com.example.vvinamp.ui.home.library.widget.image.PlaylistCover
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.theme.TSLabelMediumWhite
-import com.example.vvinamp.util.preview.previewSafePainter
-import vvinampapp.composeapp.generated.resources.Res
-import vvinampapp.composeapp.generated.resources.bg_image
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +55,7 @@ fun AddToPlaylistBottomSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    KeepYoutubeTileClear()
     ModalBottomSheet(
         sheetMaxWidth = PhoneColumnMaxWidth,
         onDismissRequest = onDismiss,
@@ -148,31 +142,11 @@ fun AddToPlaylistBottomSheet(
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (playlist.coverImage.isNotBlank()) {
-                                AsyncImage(
-                                    model = playlist.coverImage,
-                                    contentDescription = null,
-                                    placeholder = previewSafePainter(Res.drawable.bg_image),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(6.dp))
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.MusicNote,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.outline
-                                    )
-                                }
-                            }
+                            PlaylistCover(
+                                coverImage = playlist.coverImage,
+                                covers = playlist.albumCovers,
+                                modifier = Modifier.size(44.dp)
+                            )
 
                             Spacer(Modifier.width(12.dp))
 

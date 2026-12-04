@@ -22,6 +22,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -107,8 +109,12 @@ fun TrackPlayerComponent(
 @Composable
 fun PlayerProgressBar(player: Any?) {
     if (player != null) {
+        // Shared so the time label follows the finger while the bar is dragged.
+        val dragProgress = remember { mutableStateOf<Float?>(null) }
+
         CustomProgressSlider(
             player = player,
+            dragProgress = dragProgress,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -118,6 +124,7 @@ fun PlayerProgressBar(player: Any?) {
         ) {
             CustomPositionText(
                 player = player,
+                dragProgress = dragProgress.value,
             )
 
             CustomDurationText(

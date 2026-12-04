@@ -77,15 +77,17 @@ fun Long.formatAsTime(): String {
 @Composable
 actual fun CustomPositionText(
     player: Any?,
+    dragProgress: Float?,
     color: Color
 ) {
     val realPlayer = player as? Player ?: return
     val position = rememberPlayerPosition(realPlayer)
+    val duration = rememberPlayerDuration(realPlayer)
 
     val finalColor = if (color == Color.Unspecified) MaterialTheme.colorScheme.inversePrimary else color
 
     Text(
-        text = position.formatAsTime(),
+        text = (dragProgress?.let { (it * duration).toLong() } ?: position).formatAsTime(),
         color = finalColor,
         style = TSLabelMediumWhite().copy(
             fontSize = 12.sp

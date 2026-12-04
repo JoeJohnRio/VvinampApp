@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.navigationbar.trackoption
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ fun TrackOptionBottomSheet(
     uiState: PlaybackUiState
 ) {
     if (uiState.isTrackOptionSheet) {
+        KeepYoutubeTileClear()
         ModalBottomSheet(
             sheetMaxWidth = PhoneColumnMaxWidth,
             onDismissRequest = {

@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.home.library
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ fun CreatePlaylistBottomSheet(
         skipPartiallyExpanded = true // Keeps it tight to the content
     )
 
+    KeepYoutubeTileClear()
     ModalBottomSheet(
         sheetMaxWidth = PhoneColumnMaxWidth,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

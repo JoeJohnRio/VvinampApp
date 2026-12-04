@@ -72,7 +72,8 @@ fun ArtistActionsRow(
     ) {
         Text(
             modifier = Modifier.padding(vertical = 8.dp),
-            text = "${artistProfile.monthlyListeners.toLong().toCompactLabel()} monthly listeners",
+            // The import script fills monthlyListeners with the all-time plays of the artist's songs.
+            text = "${artistProfile.monthlyListeners.toLong().toCompactLabel()} total plays",
             style = TSDisplayMediumWhite().copy(
                 fontSize = 12.sp
             )

@@ -94,7 +94,7 @@ fun ArtistAbout(artistProfile: ArtistProfileDomain = artistProfileDummy) {
                     Spacer(Modifier.width(4.dp))
 
                     Text(
-                        text = "MONTHLY LISTENERS",
+                        text = "TOTAL PLAYS",
                         style = TSLabelMediumWhite().copy(
                             fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.inversePrimary,

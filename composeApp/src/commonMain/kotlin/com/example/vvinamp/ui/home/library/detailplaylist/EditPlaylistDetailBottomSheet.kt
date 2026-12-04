@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import com.example.vvinamp.util.rememberImagePickerLauncher
 import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
@@ -67,6 +68,7 @@ fun EditPlaylistDetailBottomSheet(
                     uiState.editDescription != (uiState.playlist?.description ?: "") ||
                     uiState.editCover != null
 
+    KeepYoutubeTileClear()
     ModalBottomSheet(
         sheetMaxWidth = PhoneColumnMaxWidth,
         onDismissRequest = onDismiss,

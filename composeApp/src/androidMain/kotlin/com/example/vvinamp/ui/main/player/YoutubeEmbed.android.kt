@@ -2,17 +2,24 @@ package com.example.vvinamp.ui.main.player
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
-private fun embedPage(videoId: String, origin: String, startSeconds: Int): String = """
+private fun embedPage(videoId: String, origin: String, startSeconds: Int, isPaused: Boolean): String = """
     <!doctype html>
     <html>
     <head>
@@ -21,16 +28,15 @@ private fun embedPage(videoId: String, origin: String, startSeconds: Int): Strin
     </head>
     <body>
     <div id="player"></div>
-    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
     var player;
-    var wantPaused = false;
+    var wantPaused = $isPaused;
     function onYouTubeIframeAPIReady() {
         player = new YT.Player('player', {
             width: '100%',
             height: '100%',
             videoId: '$videoId',
-            playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: $startSeconds, origin: '$origin' },
+            playerVars: { autoplay: ${if (isPaused) 0 else 1}, playsinline: 1, rel: 0, start: $startSeconds, origin: '$origin' },
             events: {
                 // A pause asked for before the player was ready would otherwise be lost.
                 onReady: function (event) { if (wantPaused) event.target.pauseVideo(); },
@@ -39,7 +45,8 @@ private fun embedPage(videoId: String, origin: String, startSeconds: Int): Strin
             }
         });
         setInterval(function () {
-            if (player && player.getCurrentTime) VvinampBridge.onTime(Math.floor(player.getCurrentTime()));
+            // Before it starts, the player reports 0, which would lose the saved position.
+            if (player && player.getPlayerState && [1, 2].includes(player.getPlayerState())) VvinampBridge.onTime(Math.floor(player.getCurrentTime()));
         }, 1000);
     }
     function setPaused(isPaused) {
@@ -48,6 +55,8 @@ private fun embedPage(videoId: String, origin: String, startSeconds: Int): Strin
         if (isPaused) { player.pauseVideo(); } else { player.playVideo(); }
     }
     </script>
+    <!-- After the script above: once cached, it calls onYouTubeIframeAPIReady straight away. -->
+    <script src="https://www.youtube.com/iframe_api"></script>
     </body>
     </html>
 """.trimIndent()
@@ -57,6 +66,7 @@ private fun embedPage(videoId: String, origin: String, startSeconds: Int): Strin
 actual fun YoutubeEmbed(
     videoId: String,
     isPaused: Boolean,
+    command: Int,
     onPlayingChange: (Boolean) -> Unit,
     onEnded: () -> Unit,
     onError: (Int) -> Unit,
@@ -74,11 +84,24 @@ actual fun YoutubeEmbed(
     }
     if (!isValidYoutubeId(videoId)) return
 
+    var webView by remember { mutableStateOf<WebView?>(null) }
+
+    // YouTube's terms don't allow playing in the background, and a WebView would carry on by itself.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        webView?.evaluateJavascript("if (window.setPaused) setPaused(true);", null)
+    }
+    LaunchedEffect(webView, isPaused, command) {
+        webView?.evaluateJavascript("if (window.setPaused) setPaused($isPaused);", null)
+    }
+
     key(videoId) {
         AndroidView(
             modifier = modifier,
             factory = { context ->
                 WebView(context).apply {
+                    webView = this
+                    // With the default wrap-content size, the page's 100% height is 0 and the video is black.
+                    layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
                     setBackgroundColor(Color.BLACK)
                     settings.javaScriptEnabled = true
                     settings.mediaPlaybackRequiresUserGesture = false
@@ -105,13 +128,11 @@ actual fun YoutubeEmbed(
 
                     // YouTube identifies WebView clients by Referer, which needs an HTTPS base URL (error 153 without it).
                     val origin = "https://${context.packageName}"
-                    loadDataWithBaseURL(origin, embedPage(videoId, origin, startSeconds), "text/html", "utf-8", null)
+                    loadDataWithBaseURL(origin, embedPage(videoId, origin, startSeconds, isPaused), "text/html", "utf-8", null)
                 }
             },
-            update = { webView ->
-                webView.evaluateJavascript("if (window.setPaused) setPaused($isPaused);", null)
-            },
             onRelease = {
+                if (webView === it) webView = null
                 it.destroy()
                 // The player is gone, so nothing is playing any more.
                 currentOnPlayingChange(false)

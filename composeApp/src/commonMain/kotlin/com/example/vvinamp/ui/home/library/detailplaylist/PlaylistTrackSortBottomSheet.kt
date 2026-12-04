@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
 
+import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ fun PlaylistTrackSortBottomSheet(
         skipPartiallyExpanded = true
     )
 
+    KeepYoutubeTileClear()
     ModalBottomSheet(
         sheetMaxWidth = PhoneColumnMaxWidth,
         onDismissRequest = onDismiss,

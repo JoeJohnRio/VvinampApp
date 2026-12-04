@@ -275,7 +275,9 @@ actual class PlaybackViewModel(
             sleepTimerJob = viewModelScope.launch {
                 delay(it)
                 pause()
-                _uiState.update { it.copy(activeSleepTimer = null) }
+                _uiState.update {
+                    it.copy(activeSleepTimer = null, isEmbedPaused = true, embedCommand = it.embedCommand + 1)
+                }
             }
         }
     }
@@ -518,7 +520,7 @@ actual class PlaybackViewModel(
 
     private fun togglePlayback() {
         if (_uiState.value.youtubeEmbedId != null) {
-            _uiState.update { it.copy(isEmbedPaused = !it.isEmbedPaused) }
+            _uiState.update { it.copy(isEmbedPaused = it.isPlaying, embedCommand = it.embedCommand + 1) }
             return
         }
 
