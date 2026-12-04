@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
+import com.example.vvinamp.ui.theme.isLight
 import com.example.vvinamp.util.getMiddleColor
 
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
@@ -55,7 +56,7 @@ fun AnimatedTopNavigation(
         ).copy(
             alpha = topBarAlpha
         ),
-        contentColor = Color.White,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier
             .fillMaxWidth()
             .height(surfaceHeight)
@@ -65,16 +66,14 @@ fun AnimatedTopNavigation(
                 .padding(top = innerPadding.calculateTopPadding()),
             contentAlignment = Alignment.BottomCenter // Aligns the Row to the bottom
         ) {
-            IconButton(
-                onClick = onBackClick,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-            ) {
-                Icon(
-                    imageVector = imageVector,
-                    contentDescription = "Back"
-                )
-            }
+            TopBarCircleButton(
+                modifier = Modifier.align(Alignment.CenterStart),
+                imageVector = imageVector,
+                contentDescription = "Back",
+                // Only the light theme needs it here: its dark arrow disappears on a dark photo.
+                circleAlpha = if (MaterialTheme.colorScheme.isLight) 1f - topBarAlpha else 0f,
+                onClick = onBackClick
+            )
 
             Text(
                 modifier = Modifier
@@ -111,7 +110,7 @@ fun AnimatedTopSlidingNameNavigation(
         ).copy(
             alpha = topBarAlpha
         ),
-        contentColor = Color.White,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier
             .fillMaxWidth()
             .height(surfaceHeight)
@@ -163,7 +162,7 @@ fun AnimatedTopSlidingNameNavigation(
     }
 }
 
-// Dark circle keeps the icon readable over a bright cover; it fades out as the bar fills in.
+// The circle keeps the icon readable over any cover (dark behind a white icon, white behind a dark one); it fades out as the bar fills in.
 @Composable
 private fun TopBarCircleButton(
     imageVector: ImageVector,
@@ -172,11 +171,13 @@ private fun TopBarCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val maxAlpha = if (colorScheme.isLight) 0.7f else 0.35f
     IconButton(onClick = onClick, modifier = modifier) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .background(Color.Black.copy(alpha = 0.35f * circleAlpha), CircleShape),
+                .background(colorScheme.surfaceDim.copy(alpha = maxAlpha * circleAlpha), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(imageVector = imageVector, contentDescription = contentDescription)

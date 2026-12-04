@@ -75,9 +75,9 @@ fun CreatePlaylistContent(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF7e7e7e),
-                        Color(0xFF494949),
-                        Color(0xff131313)
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        MaterialTheme.colorScheme.background
                     )
                 )
             ),
@@ -92,7 +92,7 @@ fun CreatePlaylistContent(
         ) {
             Text(
                 text = "Give your playlist a name",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 48.dp)

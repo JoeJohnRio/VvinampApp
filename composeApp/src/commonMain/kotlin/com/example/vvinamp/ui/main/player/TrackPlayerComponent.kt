@@ -173,13 +173,14 @@ fun PlayerControls(uiState: PlaybackUiState, onEvent: (PlaybackUiEvent) -> Unit)
             )
         }
 
+        val buttonColor = MaterialTheme.colorScheme.onBackground
         IconButton(
             modifier = Modifier
                 .graphicsLayer {
                     compositingStrategy = CompositingStrategy.Offscreen
                 }
                 .drawBehind {
-                    drawCircle(Color.White)
+                    drawCircle(buttonColor)
                 }
                 .size(64.dp),
             onClick = {

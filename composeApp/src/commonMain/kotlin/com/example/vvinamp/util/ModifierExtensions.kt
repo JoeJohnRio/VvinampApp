@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.vvinamp.ui.theme.isLight
 
 fun Modifier.verticalGradientEdge(isExpanded: Boolean, color: Color) =
     this
@@ -85,10 +87,11 @@ fun Modifier.fadingEdge(
 )
 
 fun Modifier.shimmerEffect(): Modifier = composed {
+    val shimmer = if (MaterialTheme.colorScheme.isLight) Color.Gray else Color.LightGray
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.5f),
-        Color.LightGray.copy(alpha = 0.2f)
+        shimmer.copy(alpha = 0.2f),
+        shimmer.copy(alpha = 0.5f),
+        shimmer.copy(alpha = 0.2f)
     )
 
     val transition = rememberInfiniteTransition(label = "shimmer_transition")

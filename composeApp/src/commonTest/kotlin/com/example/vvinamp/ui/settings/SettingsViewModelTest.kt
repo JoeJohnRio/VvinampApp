@@ -7,6 +7,9 @@ import com.example.domain.usecase.LoginUseCase
 import com.example.domain.usecase.LogoutUseCase
 import com.example.domain.usecase.RegisterUseCase
 import com.example.vvinamp.ui.auth.FakeAuthRepository
+import com.example.vvinamp.ui.theme.AppColorTheme
+import com.example.vvinamp.ui.theme.FakeAppSettings
+import com.example.vvinamp.ui.theme.ThemeSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -27,6 +30,7 @@ class SettingsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var fakeRepository: FakeAuthRepository
     private lateinit var viewModel: SettingsViewModel
+    private val themeSettings = ThemeSettings(FakeAppSettings())
 
     @BeforeTest
     fun setUp() {
@@ -39,7 +43,7 @@ class SettingsViewModelTest {
             logout = LogoutUseCase(fakeRepository),
             getCurrentUserDetail = GetCurrentUserDetailUseCase(fakeRepository)
         )
-        viewModel = SettingsViewModel(authUseCases)
+        viewModel = SettingsViewModel(authUseCases, themeSettings)
     }
 
     @AfterTest
@@ -89,11 +93,21 @@ class SettingsViewModelTest {
             logout = LogoutUseCase(fakeRepository),
             getCurrentUserDetail = GetCurrentUserDetailUseCase(fakeRepository)
         )
-        val vm = SettingsViewModel(authUseCases) { calls += "onLoggedOut" }
+        val vm = SettingsViewModel(authUseCases, themeSettings) { calls += "onLoggedOut" }
 
         vm.onEvent(SettingsEvent.OnLogoutClicked)
         advanceUntilIdle()
 
         assertEquals(listOf("onLoggedOut", "logout"), calls)
+    }
+
+    @Test
+    fun `picked theme stays after logout`() = runTest(testDispatcher) {
+        viewModel.onEvent(SettingsEvent.OnThemeSelected(AppColorTheme.Blue))
+        viewModel.onEvent(SettingsEvent.OnLogoutClicked)
+        advanceUntilIdle()
+
+        assertEquals(AppColorTheme.Blue, viewModel.theme.value)
+        assertEquals(AppColorTheme.Blue, themeSettings.theme.value)
     }
 }

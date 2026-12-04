@@ -188,7 +188,7 @@ fun ImageAboutArtist(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to MaterialTheme.colorScheme.background.copy(alpha = 0.5f),
+                        0f to Color.Black.copy(alpha = 0.5f),
                         0.3f to Color.Transparent
                     )
                 )
@@ -199,7 +199,8 @@ fun ImageAboutArtist(
                 .padding(top = 16.dp, start = 16.dp),
             text = previewSafeString(Res.string.title_about_the_artist, "About the artist"),
             style = TSHeadlineMediumWhite().copy(
-                fontSize = 13.sp
+                fontSize = 13.sp,
+                color = Color.White
             ),
         )
 

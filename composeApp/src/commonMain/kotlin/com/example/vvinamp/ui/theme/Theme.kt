@@ -1,14 +1,20 @@
 package com.example.vvinamp.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.isUnspecified
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import org.koin.compose.koinInject
 
 // The layout is designed for phones: the web build centers the app in a column this wide, and bottom sheets match it.
 val PhoneColumnMaxWidth = 480.dp
@@ -27,6 +33,7 @@ val vvinampDarkColorScheme = darkColorScheme(
     surfaceContainerHighest = AppColours.SurfaceContainerHighestBlack,
     surfaceContainerHigh = AppColours.SurfaceContainerHighBlack,
     surfaceContainer = AppColours.SurfaceContainerBlack,
+    surfaceVariant = AppColours.SurfaceVariant,
     secondary = AppColours.Secondary,
     surface = AppColours.SurfaceBlack,
     surfaceDim = AppColours.PitchBlack,
@@ -39,57 +46,105 @@ val vvinampDarkColorScheme = darkColorScheme(
     onSecondary = Color.White
 )
 
-//private val darkColors = darkColorScheme(
-//    primary = Color.Black, // Main Primary Color
-//    onPrimary = Color.White, // Used for text and icons that appear on top of primary elements.
-//
-//    primaryContainer = AppColor.RedC1, // Used for elements that contain primary elements, such as floating action buttons.
-//
-//    background = Color.Black, // Background color used for the app's screens
-//
-//    surface = Color.Black, // Background color used in components like the NavigationBar and TopAppBar
-//    onSurface = Color.White, // For example, selected text in NavigationBar
-//
-//    surfaceVariant = Color.Black, // Used in TextField, SearchView
-//    onSurfaceVariant = Color.White, // Used for text and icons in NavigationBar and Application Icons
-//
-//    secondaryContainer = AppColor.RedC1, // Hover color on (NavigationBar)
-//    onSecondaryContainer = Color.White // Selected icon color on (NavigationBar)
-//)
-//private val lightColors = lightColorScheme(
-//    primary = Color.White,
-//    onPrimary = Color.Black,
-//    primaryContainer = AppColor.DarkGrayD3,
-//    secondaryContainer = AppColor.LightGrayD3,
-//    background = Color.White,
-//    surfaceVariant = Color.White,
-//    surface = Color.White
-//)
+// The dark scheme moved to another hue. Each surface keeps its lightness, so text stays as readable as on the green theme.
+private fun tintedScheme(hue: Float, accent: Color): ColorScheme {
+    fun tint(grey: Color, saturation: Float = 0.3f, lighter: Float = 0f) =
+        Color.hsl(hue, saturation, grey.red + lighter)
 
-var colors: ColorScheme = vvinampDarkColorScheme
+    val base = vvinampDarkColorScheme
+    return base.copy(
+        primary = accent,
+        onPrimary = tint(base.onPrimary),
+        surfaceTint = accent,
+        background = tint(base.background),
+        surface = tint(base.surface),
+        surfaceContainerLow = tint(base.surfaceContainerLow),
+        surfaceContainer = tint(base.surfaceContainer),
+        surfaceContainerHigh = tint(base.surfaceContainerHigh),
+        surfaceContainerHighest = tint(base.surfaceContainerHighest, saturation = 0.12f),
+        surfaceVariant = tint(base.surfaceVariant),
+        secondary = tint(base.secondary),
+        // The pill behind the selected bottom tab.
+        secondaryContainer = tint(base.secondary),
+        surfaceBright = tint(base.surfaceBright, saturation = 0.12f),
+        onSurfaceVariant = tint(base.surfaceBright, saturation = 0.12f, lighter = 0.1f),
+        outline = tint(base.outline, saturation = 0.08f, lighter = 0.02f),
+        onSurface = tint(base.onSurface, saturation = 0.08f, lighter = 0.02f),
+    )
+}
+
+// The green theme turned into its negative: each grey is flipped, and the accent is green's opposite, darkened until it
+// reads on the light surfaces. Photos and covers keep their colours.
+private val invertedColorScheme = lightColorScheme(
+    primary = AppColours.AccentMagenta,
+    onPrimary = AppColours.OnPrimaryBlack.inverted(),
+    surfaceTint = AppColours.AccentMagenta,
+    inversePrimary = AppColours.OffWhite.inverted(),
+
+    background = AppColours.BackgroundBlack.inverted(),
+    onBackground = Color.Black,
+
+    surface = AppColours.SurfaceBlack.inverted(),
+    surfaceDim = AppColours.PitchBlack.inverted(),
+    surfaceContainerLow = AppColours.SurfaceContainerLow.inverted(),
+    surfaceContainer = AppColours.SurfaceContainerBlack.inverted(),
+    surfaceContainerHigh = AppColours.SurfaceContainerHighBlack.inverted(),
+    surfaceContainerHighest = AppColours.InvertedContainerHighest,
+    surfaceVariant = AppColours.SurfaceVariant.inverted(),
+    secondary = AppColours.Secondary.inverted(),
+    onSecondary = Color.Black,
+    secondaryContainer = AppColours.Secondary.inverted(),
+    onSecondaryContainer = Color.Black,
+
+    surfaceBright = AppColours.SurfaceBrightBlack.inverted(),
+    onSurfaceVariant = AppColours.InvertedIcon,
+    outline = AppColours.InvertedOutline,
+    onSurface = AppColours.InvertedOutline,
+
+    error = AppColours.InvertedError,
+    errorContainer = AppColours.InvertedErrorContainer,
+    onError = AppColours.onError,
+    onErrorContainer = AppColours.onErrorContainer,
+)
+
+private fun Color.inverted() = Color(1f - red, 1f - green, 1f - blue)
+
+val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
+
+// The name is what gets saved, so renaming one resets it to Green for people who picked it.
+enum class AppColorTheme(val colorScheme: ColorScheme) {
+    Green(vvinampDarkColorScheme),
+    Blue(tintedScheme(hue = 215f, accent = AppColours.AccentBlue)),
+    Purple(tintedScheme(hue = 265f, accent = AppColours.AccentPurple)),
+    Orange(tintedScheme(hue = 22f, accent = AppColours.AccentOrange)),
+    Inverted(invertedColorScheme);
+
+    val isLight: Boolean get() = colorScheme.isLight
+
+    /** The bottom bar's colour, for Android's own button bar under it. */
+    val bottomBarArgb: Int get() = colorScheme.surfaceDim.toArgb()
+}
 
 @Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    themeSettings: ThemeSettings = koinInject(),
     content: @Composable () -> Unit
 ) {
-//    colors = if (darkTheme) {
-//        darkColors
-//    } else {
-//        lightColors
-//    }
-    colors = vvinampDarkColorScheme
+    val theme by themeSettings.theme.collectAsState()
 
     MaterialTheme(
-        colorScheme = colors,
-        typography = appTypography(colors),
+        colorScheme = theme.colorScheme,
+        typography = appTypography(theme.colorScheme),
         content = content
     )
 }
 
-// Cover colours stay Unspecified until they're extracted; show the theme background until then.
+// A cover's colour as a background. It stays Unspecified until it's extracted, so the theme background shows until then.
+// Extracted colours are always dark, so a light theme uses a pale version that its dark text reads on.
 @Composable
 @ReadOnlyComposable
-fun Color.orThemeBackground(): Color = takeOrElse { MaterialTheme.colorScheme.background }
+fun Color.orThemeBackground(): Color = when {
+    isUnspecified -> MaterialTheme.colorScheme.background
+    MaterialTheme.colorScheme.isLight -> lerp(this, Color.White, 0.75f)
+    else -> this
+}

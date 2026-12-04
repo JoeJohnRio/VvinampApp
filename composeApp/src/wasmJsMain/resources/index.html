@@ -14,7 +14,7 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            background-color: #121212;
+            background-color: var(--page, #121212);
             overscroll-behavior: none;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
@@ -25,6 +25,12 @@
             display: block;
         }
     </style>
+    <script>
+        // The light theme's page colour, so it doesn't start with a dark flash while the app loads.
+        try {
+            if (localStorage.getItem('color_theme') === 'Inverted') document.documentElement.style.setProperty('--page', '#ffffff');
+        } catch (e) {}
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <script>

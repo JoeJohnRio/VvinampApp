@@ -245,8 +245,8 @@ fun PlaylistContent(
     //this is the temporary way
     val isSongExist = uiState.playlist?.totalDuration.orZero() > 0
 
-    // Empty playlists use a fixed grey, as Spotify does, so the bar matches the background.
-    val headerColor = if (isSongExist) uiState.dominantColor.orThemeBackground() else Color(0xff474747)
+    // Empty playlists use one plain colour, as Spotify does, so the bar matches the background.
+    val headerColor = if (isSongExist) uiState.dominantColor.orThemeBackground() else MaterialTheme.colorScheme.surfaceVariant
 
     val headerBackground = Brush.verticalGradient(
         0f to headerColor,

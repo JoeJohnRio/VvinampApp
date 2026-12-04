@@ -21,6 +21,8 @@ import com.example.vvinamp.ui.main.playback.PlaybackUiEvent
 import com.example.vvinamp.ui.main.playback.PlaybackViewModel
 import org.koin.dsl.module
 import kotlin.jvm.JvmName
+import com.example.vvinamp.ui.theme.ThemeSettings
+import org.koin.core.qualifier.named
 
 val commonViewModelModule = module {
     viewModelOf(::AuthViewModel)
@@ -36,8 +38,9 @@ val commonViewModelModule = module {
     singleOf(::AddToPlaylistViewModel)
     single { FollowViewModel(get()) }
     viewModelOf(::SearchViewModel)
+    single { ThemeSettings(get(named("AppSettings"))) }
     viewModel {
-        SettingsViewModel(get()) {
+        SettingsViewModel(get(), get()) {
             get<PlaybackViewModel>().onEvent(PlaybackUiEvent.SignedOut)
             get<FollowViewModel>().clear()
             get<AddToPlaylistViewModel>().clear()

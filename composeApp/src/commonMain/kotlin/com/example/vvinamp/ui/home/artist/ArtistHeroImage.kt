@@ -27,6 +27,7 @@ import coil3.compose.rememberAsyncImagePainter
 import com.example.domain.entity.artist.ArtistProfileDomain
 
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
+import com.example.vvinamp.ui.theme.isLight
 import com.example.vvinamp.util.PaddingSizeUtil
 import com.example.vvinamp.util.preview.previewSafePainter
 
@@ -58,7 +59,7 @@ fun BoxScope.ArtistHeroImage(
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        1f to MaterialTheme.colorScheme.background.copy(alpha = 0.7f)
+                        1f to MaterialTheme.colorScheme.background.copy(alpha = if (MaterialTheme.colorScheme.isLight) 0.9f else 0.7f)
                     )
                 )
                 .graphicsLayer {

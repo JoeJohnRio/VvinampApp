@@ -511,7 +511,7 @@ private fun HomeTrackRow(
             text = formatDuration(track.duration),
             style = TSBodyMediumWhite().copy(
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                color = MaterialTheme.colorScheme.outline
             )
         )
         Spacer(Modifier.width(12.dp))

@@ -6,7 +6,6 @@ import com.example.vvinamp.navigation.Navigator
 import com.example.vvinamp.navigation.graph.BottomNavDestination
 import com.example.vvinamp.navigation.graph.MainDestination
 import com.example.vvinamp.navigation.rememberNavigationState
-import com.example.vvinamp.ui.theme.AppTheme
 import com.example.vvinamp.ui.theme.appTypography
 import com.example.vvinamp.ui.theme.vvinampDarkColorScheme
 
@@ -14,9 +13,7 @@ import com.example.vvinamp.ui.theme.vvinampDarkColorScheme
 fun PreviewContainer(
     content: @Composable () -> Unit
 ) {
-    AppTheme {
-        content()
-    }
+    PreviewTheme(content)
 }
 
 @Composable

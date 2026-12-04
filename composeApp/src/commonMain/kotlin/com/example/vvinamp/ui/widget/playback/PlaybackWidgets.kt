@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,7 +44,7 @@ expect fun CustomProgressSlider(
 
 private val SeekThumbSize = 12.dp
 
-/** Spotify-style seek bar shared by the Android and web players: a thin track and a small white thumb. */
+/** Spotify-style seek bar shared by the Android and web players: a thin track and a small round thumb. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerSeekBar(
@@ -65,7 +66,7 @@ fun PlayerSeekBar(
                 Box(
                     modifier = Modifier
                         .size(SeekThumbSize)
-                        .background(Color.White, CircleShape)
+                        .background(MaterialTheme.colorScheme.onBackground, CircleShape)
                 )
             },
             track = { sliderState ->
@@ -73,13 +74,13 @@ fun PlayerSeekBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(Color.DarkGray, CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(sliderState.value.coerceIn(0f, 1f))
                             .fillMaxHeight()
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.onBackground, CircleShape)
                     )
                 }
             },

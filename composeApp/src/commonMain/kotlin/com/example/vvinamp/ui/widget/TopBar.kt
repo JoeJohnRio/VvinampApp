@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
-import com.example.vvinamp.ui.theme.colors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +49,7 @@ fun TopBar(
                     text = title,
                     fontSize = fontSize,
                     fontFamily = fontFamily,
-                    color = colors.primaryContainer,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     fontWeight = fontWeight
                 )
             },

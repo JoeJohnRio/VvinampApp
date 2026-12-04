@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -107,7 +106,7 @@ fun ArtistActionsRow(
                 Icon(
                     imageVector = Icons.Default.Share,
                     contentDescription = "Share",
-                    tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.outline
                 )
             }
 
@@ -117,7 +116,7 @@ fun ArtistActionsRow(
                 Icon(
                     imageVector = Icons.Default.Shuffle, // Use a shuffle drawable
                     contentDescription = "Shuffle",
-                    // Green while the player's shuffle mode is on, like the playlist page.
+                    // Coloured while the player's shuffle mode is on, like the playlist page.
                     tint = if (isShuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(56.dp)
                 )
@@ -128,8 +127,8 @@ fun ArtistActionsRow(
             FloatingActionButton(
                 onClick = onPlayClick,
                 shape = CircleShape,
-                containerColor = Color(0xFF1DB954), // Spotify Green
-                contentColor = Color.Black,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(

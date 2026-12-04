@@ -143,7 +143,7 @@ fun AuthPage(
                         text = it,
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -164,7 +164,7 @@ fun ImageTextRegister(
     ) {
         Icon(
             modifier = Modifier.size(96.dp),
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onBackground,
             painter = previewSafePainter(Res.drawable.ic_new_v),
             contentDescription = ""
         )
@@ -172,7 +172,7 @@ fun ImageTextRegister(
             modifier = Modifier.padding(top = 16.dp),
             text = titleText,
             fontFamily = circularStdFontFamily(),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Normal,
             fontSize = 24.sp,

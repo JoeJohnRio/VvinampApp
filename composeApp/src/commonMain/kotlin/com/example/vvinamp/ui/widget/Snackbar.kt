@@ -64,6 +64,7 @@ fun StyledSnackbarComponent(
                     content = { Text(
                         text = actionLabel,
                         style = TSBodyMediumWhite().copy(
+                            color = actionColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -86,6 +87,7 @@ fun StyledSnackbarComponent(
         content = { Text(
             text = snackbarData.visuals.message,
             style = TSBodyMediumWhite().copy(
+                color = contentColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 lineHeight = 20.sp

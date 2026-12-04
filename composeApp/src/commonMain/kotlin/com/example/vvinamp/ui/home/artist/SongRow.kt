@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -113,10 +112,10 @@ fun SongRow(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = song.streamCount.addCommas(),
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.outline,
                 style = TSDisplayMediumWhite().copy(
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.outline,
                 )
             )
         }
@@ -125,7 +124,7 @@ fun SongRow(
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
-                tint = Color(0xFF1DB954),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(28.dp)
                     .padding(horizontal = 4.dp)
@@ -135,7 +134,7 @@ fun SongRow(
         Icon(
             imageVector = Icons.Default.MoreVert,
             contentDescription = null,
-            tint = Color.Gray
+            tint = MaterialTheme.colorScheme.outline
         )
     }
 }
