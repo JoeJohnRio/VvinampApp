@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.vvinamp.navigation.NavigationState
@@ -43,10 +44,15 @@ fun BottomNavigationBar(
         containerColor = Color.Transparent,
     ) {
         items.forEach { item ->
-            val isSelected = item == navigationState.topLevelRoute
+            val isSelected = item.page == navigationState.topLevelRoute
 
             NavigationBarItem(
                 selected = isSelected,
+                // The open tab lights up in the accent colour, without Material's pill behind it.
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = Color.Transparent
+                ),
                 onClick = { onItemClick(item) },
                 icon = {
                     if (item.imageVector != null) {
@@ -58,7 +64,9 @@ fun BottomNavigationBar(
                 label = {
                     Text(
                         text = item.tabName,
-                        style = TSLabelMediumWhite().copy(
+                        style = TSLabelMediumWhite().run {
+                            if (isSelected) copy(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium) else this
+                        }.copy(
                             fontSize = 11.sp
                         )
                     )
