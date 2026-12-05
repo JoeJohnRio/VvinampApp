@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.example.vvinamp.ui.main.playback.PlaybackUiState
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.displayText
 import com.example.vvinamp.ui.widget.playback.CustomDurationText
 import com.example.vvinamp.ui.widget.playback.CustomPositionText
 import com.example.vvinamp.ui.widget.playback.CustomProgressSlider
@@ -34,7 +35,7 @@ import com.example.vvinamp.ui.widget.playback.LevelBars
 import com.example.vvinamp.util.SpotifyMarquee
 import com.example.vvinamp.util.orErrorNoText
 
-/** The skin's version of the title, times and seek bar: one dark display sunk into the metal, with the slider under it. */
+/** The skin's version of the title, times and seek bar: one dark display, with the slider under it. */
 @Composable
 fun SkinDisplay(
     uiState: PlaybackUiState,
@@ -42,7 +43,7 @@ fun SkinDisplay(
     onAddToPlaylistClicked: () -> Unit,
     onOpenArtist: (String) -> Unit,
 ) {
-    val digits = MaterialTheme.colorScheme.primary
+    val digits = displayText
     val dragProgress = remember { mutableStateOf<Float?>(null) }
     // A YouTube song has its own time and seek bar inside the video.
     val hasTime = uiState.youtubeEmbedId == null && player != null

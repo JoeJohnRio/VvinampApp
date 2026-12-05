@@ -108,7 +108,7 @@ private val invertedColorScheme = lightColorScheme(
     onErrorContainer = AppColours.onErrorContainer,
 )
 
-// A late-90s desktop music player. [AppColorTheme.isSkin] adds the square corners, metal edges and pixel font.
+// A late-90s desktop music player. Its metal edges and level bars come from [Skin.Metal].
 private val skin98ColorScheme = vvinampDarkColorScheme.copy(
     primary = AppColours.SkinDigits,
     onPrimary = AppColours.SkinMetalDark,
@@ -138,19 +138,49 @@ private val skin98ColorScheme = vvinampDarkColorScheme.copy(
     error = AppColours.SkinError,
 )
 
+// A city at night. Its thin outlines, skyline and lit signs come from [Skin.Neon].
+private val neonColorScheme = vvinampDarkColorScheme.copy(
+    primary = AppColours.NeonPink,
+    onPrimary = AppColours.NeonNight,
+    surfaceTint = AppColours.NeonPink,
+    tertiary = AppColours.NeonOrange,
+    tertiaryContainer = AppColours.NeonCyan,
+    onTertiaryContainer = AppColours.NeonNight,
+    inversePrimary = AppColours.NeonText,
+    onBackground = AppColours.NeonText,
+    background = AppColours.NeonIndigo,
+    surface = AppColours.NeonIndigo,
+    surfaceDim = AppColours.NeonNight,
+    surfaceContainerLow = AppColours.NeonIndigoLow,
+    surfaceContainer = AppColours.NeonIndigoMid,
+    surfaceContainerHigh = AppColours.NeonIndigoHigh,
+    surfaceContainerLowest = AppColours.NeonDisplay,
+    surfaceVariant = AppColours.NeonGroove,
+    secondary = AppColours.NeonButton,
+    secondaryContainer = AppColours.NeonButton,
+    surfaceBright = AppColours.NeonTextSoft,
+    onSurfaceVariant = AppColours.NeonTextSoft,
+    outline = AppColours.NeonTextMuted,
+    onSurface = AppColours.NeonTextMuted,
+    error = AppColours.NeonError,
+)
+
 private fun Color.inverted() = Color(1f - red, 1f - green, 1f - blue)
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
 
 // The name is what gets saved, so renaming one resets it to Green for people who picked it.
 // The pickers use this order: the default, then the themes that change the most.
-enum class AppColorTheme(val colorScheme: ColorScheme, private val title: String? = null, val isSkin: Boolean = false) {
+enum class AppColorTheme(val colorScheme: ColorScheme, private val title: String? = null, val skin: Skin? = null) {
     Green(vvinampDarkColorScheme),
-    Skin98(skin98ColorScheme, title = "Skin '98", isSkin = true),
+    Skin98(skin98ColorScheme, title = "Skin '98", skin = Skin.Metal),
+    NeonCity(neonColorScheme, title = "Neon City", skin = Skin.Neon),
     Inverted(invertedColorScheme),
     Blue(tintedScheme(hue = 215f, accent = AppColours.AccentBlue)),
     Purple(tintedScheme(hue = 265f, accent = AppColours.AccentPurple)),
     Orange(tintedScheme(hue = 22f, accent = AppColours.AccentOrange));
+
+    val isSkin: Boolean get() = skin != null
 
     val label: String get() = title ?: name
 
@@ -187,7 +217,7 @@ fun AppTheme(theme: AppColorTheme, content: @Composable () -> Unit) {
 @Composable
 @ReadOnlyComposable
 fun Color.orThemeBackground(): Color = when {
-    // A skin is one piece of metal, whatever is playing.
+    // A skin keeps its own colours, whatever is playing.
     isUnspecified || isSkinned -> MaterialTheme.colorScheme.background
     MaterialTheme.colorScheme.isLight -> lerp(this, Color.White, 0.75f)
     else -> this

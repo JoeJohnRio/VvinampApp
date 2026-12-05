@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.theme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -33,12 +34,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// What a skin changes besides colours: corners and edges. Colour-only themes keep the round, flat look.
+// What a skin changes besides colours: corners, edges, the player's display and the level bars. Every skin is square and
+// uses the pixel font. Colour-only themes keep the round, flat look.
+
+enum class Skin(
+    /** The title and times on the song display. */
+    val displayText: Color,
+    /** A plain line around panels and buttons. Null for metal, which has light and dark edges instead. */
+    val outline: BorderStroke? = null
+) {
+    Metal(displayText = AppColours.SkinDigits),
+    Neon(displayText = AppColours.NeonCyan, outline = BorderStroke(1.dp, AppColours.NeonCyan.copy(alpha = 0.6f)))
+}
 
 val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.Green }
 
 val isSkinned: Boolean
     @Composable @ReadOnlyComposable get() = LocalAppColorTheme.current.isSkin
+
+/** The title's colour on the song display, or where a title would be on other themes. */
+val displayText: Color
+    @Composable @ReadOnlyComposable
+    get() = LocalAppColorTheme.current.skin?.displayText ?: MaterialTheme.colorScheme.inversePrimary
 
 private val SquareCorner = RoundedCornerShape(0.dp)
 
@@ -59,10 +76,15 @@ private val BevelWidth = 2.dp
 private val BevelLight = Color.White.copy(alpha = 0.28f)
 private val BevelDark = Color.Black.copy(alpha = 0.6f)
 
-/** On a skin, light and dark edges that make a panel stand out of the metal, or sink into it. Nothing on other themes. */
+/** A skin's edge around a panel or button. On metal it stands out, or sinks in. Nothing on other themes. */
 @Composable
 @ReadOnlyComposable
-fun Modifier.bevel(raised: Boolean = true): Modifier = if (!isSkinned) this else drawWithContent {
+fun Modifier.bevel(raised: Boolean = true): Modifier {
+    val skin = LocalAppColorTheme.current.skin ?: return this
+    return if (skin.outline != null) border(skin.outline) else metalEdge(raised)
+}
+
+private fun Modifier.metalEdge(raised: Boolean): Modifier = drawWithContent {
     drawContent()
     val edge = BevelWidth.toPx()
     val topLeft = if (raised) BevelLight else BevelDark
@@ -79,7 +101,8 @@ fun Modifier.bevel(raised: Boolean = true): Modifier = if (!isSkinned) this else
  */
 @Composable
 @ReadOnlyComposable
-fun bevelBorder(): BorderStroke? = if (isSkinned) BorderStroke(BevelWidth, BevelBrush) else null
+fun bevelBorder(): BorderStroke? =
+    LocalAppColorTheme.current.skin?.let { it.outline ?: BorderStroke(BevelWidth, BevelBrush) }
 
 // Light above the line from the bottom left to the top right corner, dark below it.
 private val BevelBrush = object : ShaderBrush() {
@@ -94,10 +117,10 @@ private val BevelBrush = object : ShaderBrush() {
     }
 }
 
-/** On a skin, the ridges across an old window's title bar. Nothing on other themes. */
+/** On metal, the ridges across an old window's title bar. Nothing on other themes. */
 @Composable
 @ReadOnlyComposable
-fun Modifier.titleBarRidges(): Modifier = if (!isSkinned) this else drawBehind {
+fun Modifier.titleBarRidges(): Modifier = if (LocalAppColorTheme.current.skin != Skin.Metal) this else drawBehind {
     val line = 1.dp.toPx()
     val inset = 12.dp.toPx()
     val ridges = 4
@@ -110,7 +133,7 @@ fun Modifier.titleBarRidges(): Modifier = if (!isSkinned) this else drawBehind {
     }
 }
 
-/** A metal button that sinks while it's pressed, and stays down while [isOn]. */
+/** A skin's button. It sinks while it's pressed, and stays down while [isOn]. */
 @Composable
 fun SkinButton(
     onClick: () -> Unit,

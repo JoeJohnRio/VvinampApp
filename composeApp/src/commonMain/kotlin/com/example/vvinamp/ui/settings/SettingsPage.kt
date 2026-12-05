@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -106,49 +107,71 @@ private fun ThemePicker(
             .semantics { heading() }
     )
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .selectableGroup()
     ) {
-        AppColorTheme.entries.forEach { theme ->
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .selectable(
-                        selected = theme == selected,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(theme) }
+        AppColorTheme.entries.chunked(THEMES_PER_ROW).forEach { themes ->
+            Row {
+                themes.forEach { theme ->
+                    ThemeOption(
+                        theme = theme,
+                        isSelected = theme == selected,
+                        onClick = { onSelect(theme) },
+                        modifier = Modifier.weight(1f)
                     )
-                    .padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // A square swatch tells the skin apart from the colour themes.
-                val swatchShape = if (theme.isSkin) RectangleShape else CircleShape
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(theme.colorScheme.primary, swatchShape)
-                        // A white ring tells the light theme apart from the dark ones.
-                        .then(
-                            if (theme.isLight) Modifier.border(8.dp, theme.colorScheme.surfaceDim, CircleShape)
-                            else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (theme == selected) {
-                        Icon(
-                            imageVector = Icons.Filled.Check,
-                            contentDescription = null,
-                            tint = theme.colorScheme.onPrimary
-                        )
-                    }
                 }
-                Text(text = theme.label, style = TSLabelMediumWhite().copy(fontSize = 12.sp))
+                // Keeps a shorter last row in line with the others.
+                repeat(THEMES_PER_ROW - themes.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+private const val THEMES_PER_ROW = 4
+
+@Composable
+private fun ThemeOption(
+    theme: AppColorTheme,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // A square swatch tells the skin apart from the colour themes.
+        val swatchShape = if (theme.isSkin) RectangleShape else CircleShape
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .background(theme.colorScheme.primary, swatchShape)
+                // A white ring tells the light theme apart from the dark ones.
+                .then(
+                    if (theme.isLight) Modifier.border(8.dp, theme.colorScheme.surfaceDim, CircleShape)
+                    else Modifier
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = theme.colorScheme.onPrimary
+                )
+            }
+        }
+        Text(text = theme.label, style = TSLabelMediumWhite().copy(fontSize = 12.sp))
     }
 }

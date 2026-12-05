@@ -16,22 +16,31 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.vvinamp.ui.main.playback.SoundSpectrum
 import com.example.vvinamp.ui.theme.AppColours
+import com.example.vvinamp.ui.theme.LocalAppColorTheme
+import com.example.vvinamp.ui.theme.Skin
 import com.example.vvinamp.util.isMotionReduced
 import kotlin.math.ceil
 
 private const val MaxBars = 64
-private val BarPitch = 4.dp
+
+private val Skin.barPitch: Dp
+    get() = when (this) {
+        Skin.Metal -> 4.dp
+        Skin.Neon -> 10.dp
+    }
 
 /** Bars that follow the song. They stand still when nothing plays, and for people who turned animations off. */
 @Composable
 fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
+    val skin = LocalAppColorTheme.current.skin ?: return
     val isMoving = isPlaying && !isMotionReduced()
 
     BoxWithConstraints(modifier) {
-        val count = (maxWidth / BarPitch).toInt().coerceIn(1, MaxBars)
+        val count = (maxWidth / skin.barPitch).toInt().coerceIn(1, MaxBars)
         val meter = remember(count) { LevelMeter(count) }
         var frame by remember { mutableLongStateOf(0L) }
 
@@ -54,7 +63,10 @@ fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
         Canvas(Modifier.fillMaxSize()) {
             // Redraws on every frame the meter moves; its arrays aren't Compose state.
             frame
-            drawMetalBars(meter)
+            when (skin) {
+                Skin.Metal -> drawMetalBars(meter)
+                Skin.Neon -> drawSkyline(meter)
+            }
         }
     }
 }
@@ -73,6 +85,46 @@ private fun DrawScope.drawMetalBars(meter: LevelMeter) {
         val lit = ceil(meter.levels[bar] * (rows - 1)).toInt()
         repeat(lit) { row(it, AppColours.SkinBars.at(it / (rows - 1f))) }
         row(ceil(meter.caps[bar] * (rows - 1)).toInt(), AppColours.SkinBarCap)
+    }
+}
+
+// How tall each building is. The pattern repeats across a wide skyline.
+private val BuildingHeights = floatArrayOf(0.62f, 0.85f, 0.7f, 1f, 0.55f, 0.78f, 0.92f, 0.66f, 0.88f, 0.5f, 0.96f, 0.74f)
+
+// Every bar is a building. The louder its pitch, the more floors have their lights on.
+private fun DrawScope.drawSkyline(meter: LevelMeter) {
+    val gap = 2.dp.toPx()
+    val roof = 1.dp.toPx()
+    val window = Size(2.dp.toPx(), 2.dp.toPx())
+    val floorHeight = 4.dp.toPx()
+    val buildingWidth = size.width / meter.count - gap
+    val windows = (buildingWidth / (2 * window.width)).toInt().coerceAtLeast(1)
+    val margin = (buildingWidth - (2 * windows - 1) * window.width) / 2
+
+    repeat(meter.count) { bar ->
+        val height = size.height * BuildingHeights[bar % BuildingHeights.size]
+        val left = bar * (buildingWidth + gap)
+        val top = size.height - height
+        drawRect(AppColours.NeonButton, Offset(left, top), Size(buildingWidth, height))
+        drawRect(AppColours.NeonCyan, Offset(left, top), Size(buildingWidth, roof))
+
+        val floors = ((height - 2 * roof) / floorHeight).toInt()
+        val lit = ceil(meter.levels[bar] * floors).toInt()
+        repeat(floors) { floor ->
+            val color = when {
+                floor >= lit -> AppColours.NeonNight
+                // Some floors are signs.
+                (bar * 5 + floor * 3) % 7 == 0 -> AppColours.NeonPink
+                else -> AppColours.NeonCyan
+            }
+            repeat(windows) { column ->
+                drawRect(
+                    color,
+                    Offset(left + margin + column * 2 * window.width, size.height - (floor + 1) * floorHeight + roof),
+                    window
+                )
+            }
+        }
     }
 }
 

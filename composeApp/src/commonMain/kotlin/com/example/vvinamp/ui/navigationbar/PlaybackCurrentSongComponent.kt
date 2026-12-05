@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.displayText
 import com.example.vvinamp.ui.theme.isSkinned
 import vvinampapp.composeapp.generated.resources.*
 
@@ -105,7 +106,7 @@ fun PlaybackCurrentSongComponent(
                     text = currentlyPlaying.title,
                     style = TSDisplayMediumWhite().copy(
                         fontSize = 13.sp,
-                        color = if (isSkinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.inversePrimary
+                        color = displayText
                     ),
                     fadeEdges = !isSkinned
                 )

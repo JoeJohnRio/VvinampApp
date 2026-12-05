@@ -1,6 +1,7 @@
 package com.example.vvinamp.ui.widget.playback
 
 import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.displayText
 import com.example.vvinamp.ui.theme.isSkinned
 import com.example.vvinamp.util.takesMouseDrag
 import com.example.vvinamp.ui.theme.roundShape
@@ -101,7 +102,7 @@ fun PlayerSeekBar(
                             .fillMaxWidth(sliderState.value.coerceIn(0f, 1f))
                             .fillMaxHeight()
                             .background(
-                                if (isSkin) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onBackground,
+                                if (isSkin) displayText.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onBackground,
                                 roundShape()
                             )
                     )

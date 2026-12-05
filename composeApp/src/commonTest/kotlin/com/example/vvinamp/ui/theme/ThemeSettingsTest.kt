@@ -50,7 +50,7 @@ class ThemeSettingsTest {
         AppColorTheme.entries.filter { it.isSkin }.forEach { theme ->
             val scheme = theme.colorScheme
             val ratios = mapOf(
-                "display text" to contrast(scheme.primary, scheme.surfaceContainerLowest),
+                "display text" to contrast(theme.skin!!.displayText, scheme.surfaceContainerLowest),
                 "artist on the display" to contrast(scheme.inversePrimary, scheme.surfaceContainerLowest),
                 "playing tile" to contrast(scheme.onTertiaryContainer, scheme.tertiaryContainer),
             )

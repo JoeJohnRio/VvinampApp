@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.home
 
 import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.ui.main.playback.PlayingFrom
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import com.example.vvinamp.ui.theme.cornerShape
 import com.example.vvinamp.ui.theme.roundShape
@@ -65,6 +66,9 @@ import com.example.vvinamp.ui.main.playback.PlaybackViewModel
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
 import com.example.vvinamp.ui.theme.circularStdFontFamily
+import com.example.vvinamp.ui.theme.AppColours
+import com.example.vvinamp.ui.theme.LocalAppColorTheme
+import com.example.vvinamp.ui.theme.Skin
 import com.example.vvinamp.ui.theme.isSkinned
 import com.example.vvinamp.ui.widget.TopBar
 import com.example.vvinamp.ui.widget.playback.LevelBars
@@ -210,13 +214,7 @@ private fun HomeContent(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
                     ) {
-                        Text(
-                            text = "Recently Played",
-                            style = TSHeadlineMediumWhite().copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
+                        SectionTitle("Recently Played")
                         Spacer(Modifier.height(10.dp))
                         val recentItems = uiState.listHistory.take(6)
                         recentItems.chunked(2).forEach { rowItems ->
@@ -262,14 +260,7 @@ private fun HomeContent(
             } else if (uiState.recommendedTracks.isNotEmpty()) {
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "Recommended for you",
-                            style = TSHeadlineMediumWhite().copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
+                        SectionTitle("Recommended for you", Modifier.padding(horizontal = 16.dp))
                         Spacer(Modifier.height(12.dp))
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -292,14 +283,7 @@ private fun HomeContent(
             if (uiState.featuredPlaylists.isNotEmpty()) {
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "Featured Playlists",
-                            style = TSHeadlineMediumWhite().copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
+                        SectionTitle("Featured Playlists", Modifier.padding(horizontal = 16.dp))
                         Spacer(Modifier.height(12.dp))
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -337,13 +321,7 @@ private fun HomeContent(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
                     ) {
-                        Text(
-                            text = "More to Explore",
-                            style = TSHeadlineMediumWhite().copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
+                        SectionTitle("More to Explore")
                         Spacer(Modifier.height(8.dp))
                         uiState.recommendedTracks.drop(RECOMMENDED_COUNT).forEach { track ->
                             HomeTrackRow(
@@ -581,9 +559,15 @@ private fun PlaceholderBlock(modifier: Modifier, shape: Shape = cornerShape(4.dp
 
 @Composable
 internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    val isNeon = LocalAppColorTheme.current.skin == Skin.Neon
     Text(
         text = text,
-        style = TSHeadlineMediumWhite().copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+        style = TSHeadlineMediumWhite().copy(
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            // Neon City's only glow: small text would get blurry.
+            shadow = if (isNeon) Shadow(AppColours.NeonSignGlow, blurRadius = 24f) else null
+        ),
         modifier = modifier
     )
 }
