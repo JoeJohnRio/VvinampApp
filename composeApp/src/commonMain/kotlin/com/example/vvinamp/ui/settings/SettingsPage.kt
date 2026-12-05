@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.settings
+import com.example.vvinamp.ui.theme.Skin
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.background
@@ -151,8 +152,12 @@ private fun ThemeOption(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // A square swatch tells the skin apart from the colour themes.
-        val swatchShape = if (theme.isSkin) RectangleShape else CircleShape
+        // A square swatch tells the skin apart from the colour themes. Skin '01's corners are only slightly round.
+        val swatchShape = when (theme.skin) {
+            null -> CircleShape
+            Skin.Gloss -> RoundedCornerShape(8.dp)
+            else -> RectangleShape
+        }
         Box(
             modifier = Modifier
                 .size(48.dp)

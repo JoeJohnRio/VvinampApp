@@ -78,7 +78,7 @@ fun ButtonSolid(
         enabled = enabled,
         modifier = modifier
             .height(50.dp)
-            .bevel(),
+            .bevel(shape = cornerShape(25.dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor
@@ -139,7 +139,7 @@ fun ButtonSolidCloseIconAndText(
         enabled = enabled,
         modifier = modifier
             .height(50.dp)
-            .bevel(),
+            .bevel(shape = cornerShape(25.dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor
@@ -290,7 +290,7 @@ fun ButtonOutlined(
         onClick = onClick,
         modifier = modifier
             .height(50.dp)
-            .bevel(),
+            .bevel(shape = cornerShape(25.dp)),
         enabled = enabled,
         shape = cornerShape(25.dp),
         border = BorderStroke(1.dp, outlineColor),

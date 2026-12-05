@@ -83,7 +83,7 @@ fun PlayerSeekBar(
                             if (isSkin) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onBackground,
                             roundShape()
                         )
-                        .bevel()
+                        .bevel(shape = roundShape())
                 )
             },
             track = { sliderState ->
@@ -95,7 +95,7 @@ fun PlayerSeekBar(
                             if (isSkin) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceVariant,
                             roundShape()
                         )
-                        .bevel(raised = false)
+                        .bevel(raised = false, shape = roundShape())
                 ) {
                     Box(
                         modifier = Modifier

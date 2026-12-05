@@ -393,7 +393,7 @@ fun PlayerSheetContent(
                     .size(coverSize)
                     .onGloballyPositioned { onCoverPositioned(Rect(it.positionInRoot(), it.size.toSize())) }
                     .clip(cornerShape(8.dp))
-                    .bevel(raised = false)
+                    .bevel(raised = false, shape = cornerShape(8.dp))
             )
         }
 

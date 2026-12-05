@@ -1,4 +1,9 @@
 package com.example.vvinamp.ui.widget
+import com.example.vvinamp.ui.theme.cornerShape
+import com.example.vvinamp.ui.theme.titleBarButton
+import com.example.vvinamp.ui.theme.titleBar
+import com.example.vvinamp.ui.theme.isGloss
+import com.example.vvinamp.ui.theme.TitleBarColors
 import vvinampapp.composeapp.generated.resources.*
 
 import com.example.vvinamp.ui.theme.roundShape
@@ -37,9 +42,12 @@ import com.example.vvinamp.util.preview.previewSafePainter
 fun TopNavigationWithButtons(
     title: String,
     listOfButtons: List<ButtonData> = listOf()
-) {
+) = TitleBarColors {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // On Skin '01 it's a blue title strip, inside the page's side margins.
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isGloss) Modifier.clip(cornerShape(6.dp)).titleBar().padding(horizontal = 10.dp, vertical = 6.dp) else Modifier),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -72,7 +80,7 @@ fun TopNavigationWithButtons(
         Row() {
             listOfButtons.forEach { (iconRes, imageVector, onClick) ->
                 IconButton(onClick = { onClick() }) {
-                    val iconModifier = Modifier
+                    val iconModifier = Modifier.titleBarButton()
 
                     if (imageVector != null) {
                         Icon(

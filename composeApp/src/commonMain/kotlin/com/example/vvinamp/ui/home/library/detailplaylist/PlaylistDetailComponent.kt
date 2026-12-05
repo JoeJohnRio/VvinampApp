@@ -159,7 +159,7 @@ fun PlaylistEmptyActions(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .height(48.dp)
-                .bevel(),
+                .bevel(shape = roundShape()),
             shape = roundShape(),
             onClick = onClickAdd,
             colors = ButtonDefaults.buttonColors(

@@ -1,4 +1,9 @@
 package com.example.vvinamp.ui.widget
+import androidx.compose.ui.graphics.Color
+import com.example.vvinamp.ui.theme.titleBarButton
+import com.example.vvinamp.ui.theme.titleBar
+import com.example.vvinamp.ui.theme.isGloss
+import com.example.vvinamp.ui.theme.TitleBarColors
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.clickable
@@ -46,9 +51,10 @@ fun TopBar(
     /** Takes the title's place. */
     titleContent: (@Composable () -> Unit)? = null
 ) {
-    Column {
+    Column(Modifier.titleBar()) { TitleBarColors {
         TopAppBar(
             expandedHeight = height,
+            colors = if (isGloss) TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent) else TopAppBarDefaults.topAppBarColors(),
             title = titleContent ?: {
                 Text(
                     text = title,
@@ -62,18 +68,18 @@ fun TopBar(
                 IconButton(
                     onClick = { onSearchClick() }
                 ) {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
+                    Icon(imageVector = Icons.Default.Search, contentDescription = "Search", modifier = Modifier.titleBarButton())
                 }
                 IconButton(
                     onClick = {
                         onSettingsClick()
                     }
                 ) {
-                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
+                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings", modifier = Modifier.titleBarButton())
                 }
             }
         )
-    }
+    } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

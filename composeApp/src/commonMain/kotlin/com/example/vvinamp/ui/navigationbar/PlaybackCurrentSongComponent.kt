@@ -66,7 +66,7 @@ fun PlaybackCurrentSongComponent(
                 color = backgroundColor,
                 shape = cornerShape(4.dp)
             )
-            .bevel()
+            .bevel(raised = false, shape = cornerShape(4.dp))
             .clickable {
                 onClickTrack(currentlyPlaying)
             }

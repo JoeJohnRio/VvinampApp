@@ -11,8 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
@@ -32,6 +34,7 @@ private val Skin.barPitch: Dp
         Skin.Metal -> 4.dp
         Skin.Neon -> 10.dp
         Skin.Arcade -> 12.dp
+        Skin.Gloss -> 6.dp
     }
 
 /** Bars that follow the song. They stand still when nothing plays, and for people who turned animations off. */
@@ -68,6 +71,7 @@ fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
                 Skin.Metal -> drawMetalBars(meter)
                 Skin.Neon -> drawSkyline(meter)
                 Skin.Arcade -> drawBlocks(meter)
+                Skin.Gloss -> drawGlossBars(meter)
             }
         }
     }
@@ -147,6 +151,20 @@ private fun DrawScope.drawBlocks(meter: LevelMeter) {
                 size = block
             )
         }
+    }
+}
+
+// Smooth bars in one piece, dark green at the foot and lighter towards the top, with a rounded tip. A thin line stays
+// when nothing plays.
+private fun DrawScope.drawGlossBars(meter: LevelMeter) {
+    val gap = 2.dp.toPx()
+    val width = size.width / meter.count - gap
+    val tip = CornerRadius(width / 2, width / 2)
+    val floor = 2.dp.toPx()
+    val brush = Brush.verticalGradient(AppColours.GlossBars.reversed(), startY = 0f, endY = size.height)
+    repeat(meter.count) { bar ->
+        val height = (meter.levels[bar] * size.height).coerceAtLeast(floor)
+        drawRoundRect(brush, Offset(bar * (width + gap), size.height - height), Size(width, height), tip)
     }
 }
 

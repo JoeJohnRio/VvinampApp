@@ -1,5 +1,8 @@
 package com.example.vvinamp.ui.home
 
+import androidx.compose.ui.graphics.Color
+import com.example.vvinamp.ui.theme.sectionStrip
+import com.example.vvinamp.ui.theme.isGloss
 import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.ui.main.playback.PlayingFrom
 import androidx.compose.ui.graphics.Shadow
@@ -367,7 +370,7 @@ private fun RecommendedTrackCard(
                     .size(36.dp)
                     .clip(roundShape())
                     .background(MaterialTheme.colorScheme.primary)
-                    .bevel(),
+                    .bevel(shape = roundShape()),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -441,7 +444,7 @@ private fun YouTubeStreamBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .bevel()
+            .bevel(raised = false, shape = cornerShape(12.dp))
             .clickable(onClick = onSearchClick),
         shape = cornerShape(12.dp),
         colors = CardDefaults.cardColors(
@@ -563,12 +566,13 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = TSHeadlineMediumWhite().copy(
-            fontSize = 18.sp,
+            fontSize = if (isGloss) 15.sp else 18.sp,
             fontWeight = FontWeight.Bold,
+            color = if (isGloss) Color.White else MaterialTheme.colorScheme.inversePrimary,
             // Neon City's only glow: small text would get blurry.
             shadow = if (isNeon) Shadow(AppColours.NeonSignGlow, blurRadius = 24f) else null
         ),
-        modifier = modifier
+        modifier = modifier.then(if (isGloss) Modifier.fillMaxWidth().sectionStrip() else Modifier)
     )
 }
 

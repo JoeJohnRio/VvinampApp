@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.ui.theme.GlossDesktop
 import androidx.compose.material3.MaterialTheme
 import com.example.vvinamp.ui.theme.isSkinned
 import com.example.vvinamp.ui.home.artist.FollowViewModel
@@ -142,7 +143,7 @@ fun MainScreenContainer(
         Modifier
             .fillMaxSize(1f)
     ) {
-        content()
+        GlossDesktop { content() }
 
         Column(
             modifier = Modifier

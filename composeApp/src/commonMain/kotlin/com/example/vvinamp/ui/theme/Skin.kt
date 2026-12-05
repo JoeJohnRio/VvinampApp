@@ -23,7 +23,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -34,18 +40,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// What a skin changes besides colours: corners, edges, the player's display and the level bars. Every skin is square and
-// uses the pixel font. Colour-only themes keep the round, flat look.
+// What a skin changes besides colours: corners, edges, the player's display and the level bars. Colour-only themes keep
+// the round, flat look.
 
 enum class Skin(
     /** The title and times on the song display. */
     val displayText: Color,
     /** A plain line around panels and buttons. Null for metal, which has light and dark edges instead. */
-    val outline: BorderStroke? = null
+    val outline: BorderStroke? = null,
+    /** Square corners and the pixel font. Gloss keeps rounded corners and the app's own font. */
+    val isPixel: Boolean = true
 ) {
     Metal(displayText = AppColours.SkinDigits),
     Neon(displayText = AppColours.NeonCyan, outline = BorderStroke(1.dp, AppColours.NeonCyan.copy(alpha = 0.6f))),
-    Arcade(displayText = AppColours.ArcadeYellow, outline = BorderStroke(2.dp, AppColours.ArcadeBlue))
+    Arcade(displayText = AppColours.ArcadeYellow, outline = BorderStroke(2.dp, AppColours.ArcadeBlue)),
+    Gloss(displayText = AppColours.GlossDisplayText, outline = BorderStroke(1.dp, AppColours.GlossLine), isPixel = false)
 }
 
 val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.Green }
@@ -60,15 +69,24 @@ val displayText: Color
 
 private val SquareCorner = RoundedCornerShape(0.dp)
 
-/** Use instead of RoundedCornerShape, so a skin can square the corner off. */
+private val GlossCorner = 6.dp
+
+private val isPixelSkin: Boolean
+    @Composable @ReadOnlyComposable get() = LocalAppColorTheme.current.skin?.isPixel == true
+
+/** Use instead of RoundedCornerShape, so a skin can square the corner off, or keep it small. */
 @Composable
 @ReadOnlyComposable
-fun cornerShape(radius: Dp): CornerBasedShape = if (isSkinned) SquareCorner else RoundedCornerShape(radius)
+fun cornerShape(radius: Dp): CornerBasedShape = when (LocalAppColorTheme.current.skin) {
+    null -> RoundedCornerShape(radius)
+    Skin.Gloss -> RoundedCornerShape(minOf(radius, GlossCorner))
+    else -> SquareCorner
+}
 
 /** Use instead of CircleShape, for the same reason. */
 @Composable
 @ReadOnlyComposable
-fun roundShape(): CornerBasedShape = if (isSkinned) SquareCorner else CircleShape
+fun roundShape(): CornerBasedShape = if (isPixelSkin) SquareCorner else CircleShape
 
 // Sheets, dialogs and cards take their corners from here.
 internal val SquareShapes = Shapes(SquareCorner, SquareCorner, SquareCorner, SquareCorner, SquareCorner)
@@ -77,13 +95,34 @@ private val BevelWidth = 2.dp
 private val BevelLight = Color.White.copy(alpha = 0.28f)
 private val BevelDark = Color.Black.copy(alpha = 0.6f)
 
-/** A skin's edge around a panel or button. On metal it stands out, or sinks in. Nothing on other themes. */
+/**
+ * A skin's edge around a panel or button. On metal it stands out, or sinks in. Gloss follows [shape], so pass the shape
+ * the element is drawn in. Nothing on other themes.
+ */
 @Composable
 @ReadOnlyComposable
-fun Modifier.bevel(raised: Boolean = true): Modifier {
+fun Modifier.bevel(raised: Boolean = true, shape: Shape = RectangleShape): Modifier {
     val skin = LocalAppColorTheme.current.skin ?: return this
-    return if (skin.outline != null) border(skin.outline) else metalEdge(raised)
+    return when {
+        skin == Skin.Gloss -> glossEdge(raised, shape)
+        skin.outline != null -> border(skin.outline)
+        else -> metalEdge(raised)
+    }
 }
+
+// Light falls on the top half of a raised button, over its colour and label. Sunken panels only get the line.
+private fun Modifier.glossEdge(raised: Boolean, shape: Shape): Modifier = drawWithContent {
+    drawContent()
+    val outline = shape.createOutline(size, layoutDirection, this)
+    if (raised) drawOutline(outline, GlossShine)
+    drawOutline(outline, AppColours.GlossLine, style = Stroke(1.dp.toPx()))
+}
+
+private val GlossShine = Brush.verticalGradient(
+    0f to Color.White.copy(alpha = 0.32f),
+    0.5f to Color.White.copy(alpha = 0.08f),
+    0.5f to Color.Transparent,
+)
 
 private fun Modifier.metalEdge(raised: Boolean): Modifier = drawWithContent {
     drawContent()
@@ -145,13 +184,15 @@ fun SkinButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isDown = isPressed || isOn
+    val shape = cornerShape(4.dp)
     Box(
         modifier = modifier
+            .clip(shape)
             .background(
                 if (isDown) MaterialTheme.colorScheme.surfaceContainerLow
                 else MaterialTheme.colorScheme.secondary
             )
-            .bevel(raised = !isDown)
+            .bevel(raised = !isDown, shape = shape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(color = LocalContentColor.current),

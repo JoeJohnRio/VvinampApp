@@ -1,5 +1,8 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.ui.theme.AppColours
+import com.example.vvinamp.ui.theme.GlossTaskbar
+import com.example.vvinamp.ui.theme.isGloss
 import com.example.vvinamp.ui.theme.bevel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,8 +37,7 @@ fun BottomNavigationBar(
         // Solid, so the list behind doesn't show through the labels. Drawn before the offset, so it also
         // fills the 4dp the bar is lifted by.
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceDim)
-            .bevel()
+            .then(if (isGloss) Modifier.background(GlossTaskbar) else Modifier.background(MaterialTheme.colorScheme.surfaceDim).bevel())
             .offset(y = (-4).dp),
         windowInsets = WindowInsets(      // left, top, right, bottom
                 left = 0,
@@ -51,7 +53,12 @@ fun BottomNavigationBar(
             NavigationBarItem(
                 selected = isSelected,
                 // The open tab lights up in the accent colour, without Material's pill behind it.
-                colors = NavigationBarItemDefaults.colors(
+                // Skin '01's taskbar: white tabs, and a green button behind the open one.
+                colors = if (isGloss) NavigationBarItemDefaults.colors(
+                    selectedIconColor = Color.White,
+                    unselectedIconColor = Color.White,
+                    indicatorColor = AppColours.GlossStart
+                ) else NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     indicatorColor = Color.Transparent
                 ),
@@ -67,7 +74,11 @@ fun BottomNavigationBar(
                     Text(
                         text = item.tabName,
                         style = TSLabelMediumWhite().run {
-                            if (isSelected) copy(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium) else this
+                            when {
+                                isGloss -> copy(color = Color.White, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
+                                isSelected -> copy(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                                else -> this
+                            }
                         }.copy(
                             fontSize = 11.sp
                         )

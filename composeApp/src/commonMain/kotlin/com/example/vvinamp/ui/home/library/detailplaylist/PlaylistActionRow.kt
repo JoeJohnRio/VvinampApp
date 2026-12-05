@@ -112,7 +112,7 @@ fun PlaylistActionTopRow(
             shape = roundShape(),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(56.dp).bevel()
+            modifier = Modifier.size(56.dp).bevel(shape = roundShape())
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,

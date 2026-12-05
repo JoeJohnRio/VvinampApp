@@ -44,7 +44,7 @@ fun ListeningHistoryCard(
 ) {
     val isHighlighted = isCurrent && isSkinned
     Card(
-        modifier = modifier.bevel().clickable {
+        modifier = modifier.bevel(raised = false, shape = cornerShape(4.dp)).clickable {
             onEvent(HomeUiEvent.OnHistoryClicked(history))
         },
         shape = cornerShape(4.dp),

@@ -192,6 +192,38 @@ private val arcadeColorScheme = vvinampDarkColorScheme.copy(
     error = AppColours.ArcadeError,
 )
 
+// A light desktop from the early 2000s: cream panels, a pale blue song display and glossy green buttons. Its shine and
+// soft blue lines come from [Skin.Gloss].
+private val skin01ColorScheme = vvinampDarkColorScheme.copy(
+    primary = AppColours.GlossGreen,
+    onPrimary = Color.White,
+    surfaceTint = AppColours.GlossGreen,
+    tertiary = AppColours.GlossBlue,
+    tertiaryContainer = AppColours.GlossSelected,
+    onTertiaryContainer = Color.White,
+    inversePrimary = AppColours.GlossText,
+    onBackground = Color.Black,
+    background = AppColours.GlossCream,
+    surface = AppColours.GlossCream,
+    surfaceDim = AppColours.GlossBar,
+    surfaceContainerLow = AppColours.GlossPanelLow,
+    surfaceContainer = AppColours.GlossPanel,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = AppColours.GlossContainerHighest,
+    surfaceContainerLowest = AppColours.GlossDisplay,
+    surfaceVariant = AppColours.GlossGroove,
+    secondary = AppColours.GlossButton,
+    onSecondary = Color.Black,
+    secondaryContainer = AppColours.GlossButtonDown,
+    onSecondaryContainer = Color.Black,
+    surfaceBright = AppColours.GlossTextSoft,
+    onSurfaceVariant = AppColours.GlossTextSoft,
+    outline = AppColours.GlossTextMuted,
+    onSurface = AppColours.GlossTextMuted,
+    error = AppColours.InvertedError,
+    errorContainer = AppColours.InvertedErrorContainer,
+)
+
 private fun Color.inverted() = Color(1f - red, 1f - green, 1f - blue)
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
@@ -203,6 +235,7 @@ enum class AppColorTheme(val colorScheme: ColorScheme, private val title: String
     Skin98(skin98ColorScheme, title = "Skin '98", skin = Skin.Metal),
     NeonCity(neonColorScheme, title = "Neon City", skin = Skin.Neon),
     Arcade(arcadeColorScheme, skin = Skin.Arcade),
+    Skin01(skin01ColorScheme, title = "Skin '01", skin = Skin.Gloss),
     Inverted(invertedColorScheme),
     Blue(tintedScheme(hue = 215f, accent = AppColours.AccentBlue)),
     Purple(tintedScheme(hue = 265f, accent = AppColours.AccentPurple)),
@@ -233,8 +266,8 @@ fun AppTheme(theme: AppColorTheme, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAppColorTheme provides theme) {
         MaterialTheme(
             colorScheme = theme.colorScheme,
-            shapes = if (theme.isSkin) SquareShapes else MaterialTheme.shapes,
-            typography = if (theme.isSkin) pixelTypography(theme.colorScheme) else appTypography(theme.colorScheme),
+            shapes = if (theme.skin?.isPixel == true) SquareShapes else MaterialTheme.shapes,
+            typography = if (theme.skin?.isPixel == true) pixelTypography(theme.colorScheme) else appTypography(theme.colorScheme),
             content = content
         )
     }

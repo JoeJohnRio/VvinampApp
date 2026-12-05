@@ -112,7 +112,7 @@ private fun ThemePreview(isSelected: Boolean) {
             .background(colors.surfaceContainerHigh)
             // Keeps a preview visible on a page of the same colour. A skin has its metal edges for that.
             .then(if (isSkinned) Modifier else Modifier.border(1.dp, colors.outline, shape))
-            .bevel()
+            .bevel(raised = false, shape = shape)
             .padding(8.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -124,7 +124,7 @@ private fun ThemePreview(isSelected: Boolean) {
                 .align(Alignment.BottomEnd)
                 .size(26.dp)
                 .background(colors.primary, roundShape())
-                .bevel(),
+                .bevel(shape = roundShape()),
             contentAlignment = Alignment.Center
         ) {
             Icon(
