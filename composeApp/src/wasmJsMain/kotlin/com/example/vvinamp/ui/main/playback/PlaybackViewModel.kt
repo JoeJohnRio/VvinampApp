@@ -139,6 +139,7 @@ actual class PlaybackViewModel(
     private var sleepTimerJob: Job? = null
 
     init {
+        SoundSpectrum.attach(audioElement)
         _mediaController.value = audioElement
         viewModelScope.launch {
             try {

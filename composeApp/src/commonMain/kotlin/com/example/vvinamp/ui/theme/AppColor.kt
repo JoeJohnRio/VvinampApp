@@ -53,6 +53,7 @@ object AppColours {
     val SkinTextMuted = Color(0xFFA4AEBA)
     val SkinDigits = Color(0xFF9BE85C)
     val SkinAmber = Color(0xFFFFB02E)
+    val SkinPlaying = Color(0xFF1D3BD1)
     val SkinDisplay = Color(0xFF090D08)
     val SkinError = Color(0xFFFF8A93)
     val errorContainer = Color(0xFF270708)

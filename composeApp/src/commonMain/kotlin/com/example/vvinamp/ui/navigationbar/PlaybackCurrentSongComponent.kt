@@ -42,6 +42,7 @@ import com.example.domain.entity.song.trackDummy
 
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
 import com.example.vvinamp.ui.theme.TSLabelMediumWhite
+import com.example.vvinamp.ui.widget.playback.LevelBars
 import com.example.vvinamp.util.ExtractDominantColorEffect
 import com.example.vvinamp.util.SpotifyMarquee
 //import com.example.vvinamp.util.SimpleMarqueeText
@@ -85,7 +86,7 @@ fun PlaybackCurrentSongComponent(
 
         Spacer(Modifier.width(8.dp))
 
-        Column(
+        Row(
             // On a skin the song shows on a small version of the player's display.
             modifier = Modifier
                 .weight(1f)
@@ -96,26 +97,34 @@ fun PlaybackCurrentSongComponent(
                             .bevel(raised = false)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     } else Modifier
-                )
-        ) {
-            SpotifyMarquee(
-                text = currentlyPlaying.title,
-                style = TSDisplayMediumWhite().copy(
-                    fontSize = 13.sp,
-                    color = if (isSkinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.inversePrimary
                 ),
-                fadeEdges = !isSkinned
-            )
-
-            Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = currentlyPlaying.artistName,
-                style = TSLabelMediumWhite().copy(
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.inversePrimary
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                SpotifyMarquee(
+                    text = currentlyPlaying.title,
+                    style = TSDisplayMediumWhite().copy(
+                        fontSize = 13.sp,
+                        color = if (isSkinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.inversePrimary
+                    ),
+                    fadeEdges = !isSkinned
                 )
-            )
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+                    text = currentlyPlaying.artistName,
+                    style = TSLabelMediumWhite().copy(
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.inversePrimary
+                    )
+                )
+            }
+
+            if (isSkinned) {
+                Spacer(Modifier.width(8.dp))
+                LevelBars(isPlaying = isPlaying, modifier = Modifier.size(width = 40.dp, height = 30.dp))
+            }
         }
 
         Spacer(Modifier.width(8.dp))

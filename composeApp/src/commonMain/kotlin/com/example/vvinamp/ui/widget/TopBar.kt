@@ -26,6 +26,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,11 +41,15 @@ fun TopBar(
     fontSize: TextUnit = 25.sp,
     fontWeight: FontWeight = FontWeight.SemiBold,
     onSearchClick: () -> Unit,
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    height: Dp = TopAppBarDefaults.TopAppBarExpandedHeight,
+    /** Takes the title's place. */
+    titleContent: (@Composable () -> Unit)? = null
 ) {
     Column {
         TopAppBar(
-            title = {
+            expandedHeight = height,
+            title = titleContent ?: {
                 Text(
                     text = title,
                     fontSize = fontSize,

@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -32,10 +33,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,9 +65,13 @@ import com.example.vvinamp.ui.main.playback.PlaybackViewModel
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
 import com.example.vvinamp.ui.theme.circularStdFontFamily
+import com.example.vvinamp.ui.theme.isSkinned
 import com.example.vvinamp.ui.widget.TopBar
+import com.example.vvinamp.ui.widget.playback.LevelBars
 import com.example.vvinamp.util.showToast
 import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 
 /** Recommended for you shows this many songs; More to Explore shows the rest, so no song appears in both. */
@@ -78,6 +85,13 @@ fun HomeScreen(
     playbackViewModel: PlaybackViewModel = koinInject()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Only these two, because the playback state also changes every second.
+    val currentTrackId by remember(playbackViewModel) {
+        playbackViewModel.uiState.map { it.currentTrack?.id }.distinctUntilChanged()
+    }.collectAsState(null)
+    val isPlaying by remember(playbackViewModel) {
+        playbackViewModel.uiState.map { it.isPlaying }.distinctUntilChanged()
+    }.collectAsState(false)
 
     LaunchedEffect(Unit) {
         viewModel.onHomeShown()
@@ -145,15 +159,20 @@ fun HomeScreen(
         content = {
             HomeContent(
                 uiState = uiState,
+                currentTrackId = currentTrackId,
+                isPlaying = isPlaying,
                 onEvent = { viewModel.onEvent(it) }
             )
         }
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
     uiState: HomeUiState = HomeUiState(),
+    currentTrackId: String? = null,
+    isPlaying: Boolean = false,
     onEvent: (HomeUiEvent) -> Unit = {}
 ) {
     Scaffold(
@@ -165,7 +184,11 @@ private fun HomeContent(
                 },
                 onSettingsClick = {
                     onEvent(HomeUiEvent.OnSettingsClicked)
-                }
+                },
+                height = if (isSkinned) 72.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
+                titleContent = if (isSkinned) {
+                    { LevelBars(isPlaying = isPlaying, modifier = Modifier.fillMaxWidth().height(48.dp)) }
+                } else null
             )
         }
     ) { contentPadding ->
@@ -206,6 +229,7 @@ private fun HomeContent(
                                 rowItems.forEach { history ->
                                     ListeningHistoryCard(
                                         history = history,
+                                        isCurrent = history.contentId == currentTrackId,
                                         modifier = Modifier.weight(1f),
                                         onEvent = onEvent
                                     )

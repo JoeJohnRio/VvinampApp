@@ -115,6 +115,9 @@ private val skin98ColorScheme = vvinampDarkColorScheme.copy(
     surfaceTint = AppColours.SkinDigits,
     // The slider's thumb.
     tertiary = AppColours.SkinAmber,
+    // The playing song's tile.
+    tertiaryContainer = AppColours.SkinPlaying,
+    onTertiaryContainer = Color.White,
     inversePrimary = AppColours.SkinText,
     onBackground = AppColours.SkinText,
     background = AppColours.SkinMetal,

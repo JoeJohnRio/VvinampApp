@@ -1,0 +1,77 @@
+package com.example.vvinamp.ui.widget.playback
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.dp
+import com.example.vvinamp.ui.main.playback.SoundSpectrum
+import com.example.vvinamp.util.isMotionReduced
+import kotlin.math.ceil
+
+private const val MaxBars = 40
+private val BarPitch = 5.dp
+
+/** Bars that follow the song. They stand still when nothing plays, and for people who turned animations off. */
+@Composable
+fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
+    val isMoving = isPlaying && !isMotionReduced()
+    val color = MaterialTheme.colorScheme.primary
+    val peak = MaterialTheme.colorScheme.tertiary
+
+    BoxWithConstraints(modifier) {
+        val count = (maxWidth / BarPitch).toInt().coerceIn(1, MaxBars)
+        val meter = remember(count) { LevelMeter(count) }
+        var frame by remember { mutableLongStateOf(0L) }
+
+        LaunchedEffect(meter, isMoving) {
+            var last = withFrameMillis { it }
+            while (isMoving || !meter.isAtRest) {
+                withFrameMillis { now ->
+                    val targets = when {
+                        !isMoving -> null
+                        SoundSpectrum.update() -> spectrumLevels(count, SoundSpectrum.binHz, SoundSpectrum::decibels)
+                        else -> timerLevels(count, now)
+                    }
+                    meter.advance(targets, seconds = (now - last) / 1000f)
+                    last = now
+                    frame = now
+                }
+            }
+        }
+
+        Canvas(Modifier.fillMaxSize()) {
+            // Redraws on every frame the meter moves; its arrays aren't Compose state.
+            frame
+            drawMetalBars(meter, color, peak)
+        }
+    }
+}
+
+private fun DrawScope.drawMetalBars(meter: LevelMeter, color: Color, cap: Color) {
+    val gap = 1.dp.toPx()
+    val block = Size(size.width / meter.count - gap, 2.dp.toPx())
+    val rowHeight = block.height + gap
+    val rows = (size.height / rowHeight).toInt()
+    repeat(meter.count) { bar ->
+        val left = bar * (block.width + gap)
+        fun row(row: Int, color: Color) =
+            drawRect(color, Offset(left, size.height - (row + 1) * rowHeight + gap), block)
+        // The top row is left for the cap.
+        val lit = ceil(meter.levels[bar] * (rows - 1)).toInt()
+        repeat(lit) { row(it, color) }
+        row(ceil(meter.caps[bar] * (rows - 1)).toInt(), cap)
+    }
+}

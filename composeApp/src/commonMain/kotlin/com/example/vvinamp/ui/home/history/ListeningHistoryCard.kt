@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.home.history
 
 import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.ui.theme.cornerShape
+import com.example.vvinamp.ui.theme.isSkinned
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,14 +38,19 @@ import com.example.vvinamp.util.PaddingSizeUtil
 fun ListeningHistoryCard(
     history: ListeningHistoryDomain,
     modifier: Modifier = Modifier,
+    /** The song in the player. Only skins show it. */
+    isCurrent: Boolean = false,
     onEvent: (HomeUiEvent) -> Unit
 ) {
+    val isHighlighted = isCurrent && isSkinned
     Card(
         modifier = modifier.bevel().clickable {
             onEvent(HomeUiEvent.OnHistoryClicked(history))
         },
         shape = cornerShape(4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isHighlighted) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -65,7 +71,8 @@ fun ListeningHistoryCard(
                 Text(
                     text = history.contentName,
                     style = TSBodyMediumWhite().copy(
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        color = if (isHighlighted) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.inversePrimary
                     ),
                     // Two lines keeps every tile the cover's height, so a long title can't stretch its row.
                     maxLines = 2,
