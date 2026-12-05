@@ -3,7 +3,6 @@ package com.example.vvinamp.ui.widget.playback
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,20 +15,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.example.vvinamp.ui.main.playback.SoundSpectrum
+import com.example.vvinamp.ui.theme.AppColours
 import com.example.vvinamp.util.isMotionReduced
 import kotlin.math.ceil
 
-private const val MaxBars = 40
-private val BarPitch = 5.dp
+private const val MaxBars = 64
+private val BarPitch = 4.dp
 
 /** Bars that follow the song. They stand still when nothing plays, and for people who turned animations off. */
 @Composable
 fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
     val isMoving = isPlaying && !isMotionReduced()
-    val color = MaterialTheme.colorScheme.primary
-    val peak = MaterialTheme.colorScheme.tertiary
 
     BoxWithConstraints(modifier) {
         val count = (maxWidth / BarPitch).toInt().coerceIn(1, MaxBars)
@@ -55,12 +54,13 @@ fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
         Canvas(Modifier.fillMaxSize()) {
             // Redraws on every frame the meter moves; its arrays aren't Compose state.
             frame
-            drawMetalBars(meter, color, peak)
+            drawMetalBars(meter)
         }
     }
 }
 
-private fun DrawScope.drawMetalBars(meter: LevelMeter, color: Color, cap: Color) {
+// Thin bars from green to red, each with a small cap that falls slowly.
+private fun DrawScope.drawMetalBars(meter: LevelMeter) {
     val gap = 1.dp.toPx()
     val block = Size(size.width / meter.count - gap, 2.dp.toPx())
     val rowHeight = block.height + gap
@@ -71,7 +71,14 @@ private fun DrawScope.drawMetalBars(meter: LevelMeter, color: Color, cap: Color)
             drawRect(color, Offset(left, size.height - (row + 1) * rowHeight + gap), block)
         // The top row is left for the cap.
         val lit = ceil(meter.levels[bar] * (rows - 1)).toInt()
-        repeat(lit) { row(it, color) }
-        row(ceil(meter.caps[bar] * (rows - 1)).toInt(), cap)
+        repeat(lit) { row(it, AppColours.SkinBars.at(it / (rows - 1f))) }
+        row(ceil(meter.caps[bar] * (rows - 1)).toInt(), AppColours.SkinBarCap)
     }
+}
+
+/** The colour at [fraction] (0f..1f) of a gradient. */
+private fun List<Color>.at(fraction: Float): Color {
+    val position = fraction * lastIndex
+    val index = position.toInt().coerceAtMost(lastIndex - 1)
+    return lerp(this[index], this[index + 1], position - index)
 }

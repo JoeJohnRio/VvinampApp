@@ -45,6 +45,19 @@ class ThemeSettingsTest {
         }
     }
 
+    @Test
+    fun `a skin's song display and playing tile are readable`() {
+        AppColorTheme.entries.filter { it.isSkin }.forEach { theme ->
+            val scheme = theme.colorScheme
+            val ratios = mapOf(
+                "display text" to contrast(scheme.primary, scheme.surfaceContainerLowest),
+                "artist on the display" to contrast(scheme.inversePrimary, scheme.surfaceContainerLowest),
+                "playing tile" to contrast(scheme.onTertiaryContainer, scheme.tertiaryContainer),
+            )
+            ratios.forEach { (pair, ratio) -> assertTrue(ratio >= 4.5f, "${theme.name}: $pair is $ratio") }
+        }
+    }
+
     private fun contrasts(scheme: ColorScheme): Map<String, Float> {
         val surfaces = mapOf(
             "background" to scheme.background,

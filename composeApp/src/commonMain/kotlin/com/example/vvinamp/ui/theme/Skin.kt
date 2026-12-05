@@ -105,8 +105,8 @@ fun Modifier.titleBarRidges(): Modifier = if (!isSkinned) this else drawBehind {
     val top = (size.height - step * (ridges - 1)) / 2
     repeat(ridges) { ridge ->
         val y = top + ridge * step
-        drawRect(BevelLight, topLeft = Offset(inset, y - line), size = Size(size.width - 2 * inset, line))
-        drawRect(BevelDark, topLeft = Offset(inset, y), size = Size(size.width - 2 * inset, line))
+        drawRect(AppColours.SkinGold, topLeft = Offset(inset, y - line), size = Size(size.width - 2 * inset, line))
+        drawRect(AppColours.SkinGoldDark, topLeft = Offset(inset, y), size = Size(size.width - 2 * inset, line))
     }
 }
 
