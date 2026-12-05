@@ -11,6 +11,7 @@ import com.example.domain.usecase.HistoryUseCase
 import com.example.domain.usecase.PlaylistUseCase
 import com.example.domain.util.NetworkMonitor
 import com.example.vvinamp.base.BaseViewModel
+import com.example.vvinamp.ui.theme.ThemeSettings
 import com.example.vvinamp.util.singleSharedFlowJoel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,11 +28,12 @@ class HomeViewModel(
     val historyUseCase: HistoryUseCase,
     private val authUseCases: AuthUseCases,
     private val authStore: AuthStore,
+    private val themeSettings: ThemeSettings,
     private val getRecommendedTracksUseCase: GetRecommendedTracksUseCase? = null,
     private val playlistUseCase: PlaylistUseCase? = null
 ) : BaseViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState())
+    private val _uiState = MutableStateFlow(HomeUiState(showThemeRow = !themeSettings.isHomeRowClosed))
     val uiState = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<HomeEvent>()
@@ -72,6 +74,13 @@ class HomeViewModel(
                 viewModelScope.launch {
                     _events.emit(HomeEvent.NavigateToPlaylistDetail(event.playlistId))
                 }
+            }
+
+            is HomeUiEvent.OnThemeSelected -> themeSettings.select(event.theme)
+
+            HomeUiEvent.OnThemeRowClosed -> {
+                themeSettings.closeHomeRow()
+                _uiState.update { it.copy(showThemeRow = false) }
             }
 
             HomeUiEvent.OnSettingsClicked -> {

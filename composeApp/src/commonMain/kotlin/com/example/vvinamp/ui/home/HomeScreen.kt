@@ -63,6 +63,7 @@ import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
 import com.example.vvinamp.ui.theme.circularStdFontFamily
 import com.example.vvinamp.ui.widget.TopBar
+import com.example.vvinamp.util.showToast
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.compose.koinInject
 
@@ -215,6 +216,19 @@ private fun HomeContent(
                             }
                         }
                     }
+                }
+            }
+
+            // 2. Themes, until it's closed
+            if (uiState.showThemeRow) {
+                item {
+                    ThemeRow(
+                        onSelect = { onEvent(HomeUiEvent.OnThemeSelected(it)) },
+                        onClose = {
+                            onEvent(HomeUiEvent.OnThemeRowClosed)
+                            showToast("You can change the theme in Settings")
+                        }
+                    )
                 }
             }
 
@@ -542,7 +556,7 @@ private fun PlaceholderBlock(modifier: Modifier, shape: Shape = cornerShape(4.dp
 }
 
 @Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = TSHeadlineMediumWhite().copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),

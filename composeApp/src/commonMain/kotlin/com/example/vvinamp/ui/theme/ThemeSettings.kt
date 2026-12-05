@@ -16,6 +16,11 @@ class ThemeSettings(private val appSettings: AppSettings) {
         appSettings.putString(KEY, theme.name)
     }
 
+    /** Home offers the themes until someone closes that row. */
+    val isHomeRowClosed: Boolean get() = appSettings.getBoolean(HOME_ROW_CLOSED_KEY, false)
+
+    fun closeHomeRow() = appSettings.putBoolean(HOME_ROW_CLOSED_KEY, true)
+
     private fun savedTheme(): AppColorTheme {
         val name = appSettings.getString(KEY, AppColorTheme.Green.name)
         return AppColorTheme.entries.find { it.name == name } ?: AppColorTheme.Green
@@ -23,5 +28,6 @@ class ThemeSettings(private val appSettings: AppSettings) {
 
     private companion object {
         const val KEY = "color_theme"
+        const val HOME_ROW_CLOSED_KEY = "theme_home_row_closed"
     }
 }

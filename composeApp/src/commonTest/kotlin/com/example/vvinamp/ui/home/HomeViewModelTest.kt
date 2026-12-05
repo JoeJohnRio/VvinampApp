@@ -18,6 +18,9 @@ import com.example.vvinamp.ui.auth.FakeAuthRepository
 import com.example.vvinamp.ui.main.FakeAuthStore
 import com.example.vvinamp.ui.playlist.FakePlaylistRepository
 import com.example.vvinamp.ui.playlist.buildPlaylistUseCase
+import com.example.vvinamp.ui.theme.AppColorTheme
+import com.example.vvinamp.ui.theme.FakeAppSettings
+import com.example.vvinamp.ui.theme.ThemeSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,13 +47,15 @@ class HomeViewModelTest {
     private lateinit var fakeAuthStore: FakeAuthStore
     private lateinit var historyUseCase: HistoryUseCase
     private lateinit var authUseCases: AuthUseCases
+    private val appSettings = FakeAppSettings()
 
     private fun createViewModel(): HomeViewModel {
         return HomeViewModel(
             networkMonitor = fakeNetworkMonitor,
             historyUseCase = historyUseCase,
             authUseCases = authUseCases,
-            authStore = fakeAuthStore
+            authStore = fakeAuthStore,
+            themeSettings = ThemeSettings(appSettings)
         )
     }
 
@@ -302,6 +307,7 @@ class HomeViewModelTest {
             historyUseCase = historyUseCase,
             authUseCases = authUseCases,
             authStore = fakeAuthStore,
+            themeSettings = ThemeSettings(appSettings),
             playlistUseCase = buildPlaylistUseCase(fakePlaylistRepo)
         )
         viewModel.getListeningHistory()
@@ -315,5 +321,26 @@ class HomeViewModelTest {
         viewModel.getListeningHistory()
         advanceUntilIdle()
         assertEquals(listOf(sameIdTrack), viewModel.uiState.value.listHistory)
+    }
+
+    @Test
+    fun `picking a theme saves it and keeps the theme row open`() = runTest(testDispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.onEvent(HomeUiEvent.OnThemeSelected(AppColorTheme.Skin98))
+
+        assertEquals(AppColorTheme.Skin98, ThemeSettings(appSettings).theme.value)
+        assertTrue(viewModel.uiState.value.showThemeRow)
+    }
+
+    @Test
+    fun `a closed theme row stays closed after a restart`() = runTest(testDispatcher) {
+        val viewModel = createViewModel()
+        assertTrue(viewModel.uiState.value.showThemeRow)
+
+        viewModel.onEvent(HomeUiEvent.OnThemeRowClosed)
+
+        assertFalse(viewModel.uiState.value.showThemeRow)
+        assertFalse(createViewModel().uiState.value.showThemeRow)
     }
 }

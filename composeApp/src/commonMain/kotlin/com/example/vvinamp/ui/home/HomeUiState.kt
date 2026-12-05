@@ -12,5 +12,6 @@ data class HomeUiState(
     val listHistory: List<ListeningHistoryDomain> = listOf(),
     val recommendedTracks: List<RecommendedTrackDomain> = listOf(),
     val featuredPlaylists: List<PlaylistMinimal> = listOf(),
-    val username: String? = null
+    val username: String? = null,
+    val showThemeRow: Boolean = false
 )
