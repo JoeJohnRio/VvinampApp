@@ -7,7 +7,9 @@ import androidx.annotation.OptIn
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.net.Uri
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -432,7 +434,14 @@ constructor(
 
     fun start(url: String) {
         val resolvedUrl = resolveAudioUrl(url)
-        val mediaItem = MediaItem.fromUri(resolvedUrl)
+        // The title, artist and cover show in the notification shade and on the lock screen.
+        val track = _uiState.value.currentTrack
+        val metadata = MediaMetadata.Builder()
+            .setTitle(track?.title)
+            .setArtist(track?.artistName)
+            .setArtworkUri(track?.albumCoverUrl?.takeIf { it.isNotBlank() }?.let { Uri.parse(resolveAudioUrl(it)) })
+            .build()
+        val mediaItem = MediaItem.Builder().setUri(resolvedUrl).setMediaMetadata(metadata).build()
         _mediaController.value?.setMediaItem(mediaItem)
         _mediaController.value?.prepare()
         _mediaController.value?.play()
