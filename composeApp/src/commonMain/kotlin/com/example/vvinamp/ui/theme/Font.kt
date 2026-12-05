@@ -12,15 +12,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 
+// Figtree (SIL Open Font License, see licenses/Figtree-OFL.txt). Each weight uses the next heavier file, as the app's text was designed that way.
 @Composable
-fun circularStdFontFamily() = FontFamily(
-    Font(Res.font.circular_std_bold, FontWeight.Normal),
-    Font(Res.font.circular_std_light, FontWeight.Light),
-    Font(Res.font.circular_std_medium, FontWeight.Medium),
-    Font(Res.font.circular_std_black, FontWeight.Bold),
+fun appFontFamily() = FontFamily(
+    Font(Res.font.figtree_bold, FontWeight.Normal),
+    Font(Res.font.figtree_light, FontWeight.Light),
+    Font(Res.font.figtree_medium, FontWeight.Medium),
+    Font(Res.font.figtree_black, FontWeight.Bold),
 )
 
-// VT323 scaled up 1.25x (its units per em went from 1000 to 800), so it's as tall as Circular at the same font size.
+// VT323 scaled up 1.25x (its units per em went from 1000 to 800), so it's about as tall as the main font at the same size.
 // Its ligatures are off (liga renamed to dlig), because they smudge "ff" into one shape.
 @Composable
 fun pixelFontFamily() = FontFamily(Font(Res.font.vt323))
@@ -42,7 +43,7 @@ fun pixelTypography(colorScheme: ColorScheme): Typography {
 @Composable
 fun appTypography(
     colorScheme: ColorScheme,
-    fontFamily: FontFamily = circularStdFontFamily()
+    fontFamily: FontFamily = appFontFamily()
 ) = Typography(
     bodyLarge = TextStyle(
         fontFamily = fontFamily,

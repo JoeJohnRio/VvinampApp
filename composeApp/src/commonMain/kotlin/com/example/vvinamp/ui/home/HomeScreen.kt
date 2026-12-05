@@ -68,7 +68,6 @@ import com.example.vvinamp.ui.main.playback.PlaybackUiEvent
 import com.example.vvinamp.ui.main.playback.PlaybackViewModel
 import com.example.vvinamp.ui.theme.TSBodyMediumWhite
 import com.example.vvinamp.ui.theme.TSHeadlineMediumWhite
-import com.example.vvinamp.ui.theme.circularStdFontFamily
 import com.example.vvinamp.ui.theme.AppColours
 import com.example.vvinamp.ui.theme.LocalAppColorTheme
 import com.example.vvinamp.ui.theme.Skin
