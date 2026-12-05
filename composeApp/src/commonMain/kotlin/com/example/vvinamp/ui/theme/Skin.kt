@@ -44,7 +44,8 @@ enum class Skin(
     val outline: BorderStroke? = null
 ) {
     Metal(displayText = AppColours.SkinDigits),
-    Neon(displayText = AppColours.NeonCyan, outline = BorderStroke(1.dp, AppColours.NeonCyan.copy(alpha = 0.6f)))
+    Neon(displayText = AppColours.NeonCyan, outline = BorderStroke(1.dp, AppColours.NeonCyan.copy(alpha = 0.6f))),
+    Arcade(displayText = AppColours.ArcadeYellow, outline = BorderStroke(2.dp, AppColours.ArcadeBlue))
 }
 
 val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.Green }

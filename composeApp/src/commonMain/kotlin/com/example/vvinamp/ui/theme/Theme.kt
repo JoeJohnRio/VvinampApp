@@ -165,6 +165,33 @@ private val neonColorScheme = vvinampDarkColorScheme.copy(
     error = AppColours.NeonError,
 )
 
+// An arcade machine's screen. Its thick blue lines and level blocks come from [Skin.Arcade].
+private val arcadeColorScheme = vvinampDarkColorScheme.copy(
+    primary = AppColours.ArcadeYellow,
+    onPrimary = AppColours.ArcadeBlack,
+    surfaceTint = AppColours.ArcadeYellow,
+    tertiary = AppColours.ArcadeRed,
+    tertiaryContainer = AppColours.ArcadeRedTile,
+    onTertiaryContainer = Color.White,
+    inversePrimary = Color.White,
+    onBackground = Color.White,
+    background = AppColours.ArcadeBlack,
+    surface = AppColours.ArcadeBlack,
+    surfaceDim = AppColours.ArcadeBlack,
+    surfaceContainerLow = AppColours.ArcadeLow,
+    surfaceContainer = AppColours.ArcadeMid,
+    surfaceContainerHigh = AppColours.ArcadeHigh,
+    surfaceContainerLowest = AppColours.ArcadeBlack,
+    surfaceVariant = AppColours.ArcadeGroove,
+    secondary = AppColours.ArcadeButton,
+    secondaryContainer = AppColours.ArcadeButton,
+    surfaceBright = AppColours.ArcadeTextSoft,
+    onSurfaceVariant = AppColours.ArcadeTextSoft,
+    outline = AppColours.ArcadeTextMuted,
+    onSurface = AppColours.ArcadeTextMuted,
+    error = AppColours.ArcadeError,
+)
+
 private fun Color.inverted() = Color(1f - red, 1f - green, 1f - blue)
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
@@ -175,6 +202,7 @@ enum class AppColorTheme(val colorScheme: ColorScheme, private val title: String
     Green(vvinampDarkColorScheme),
     Skin98(skin98ColorScheme, title = "Skin '98", skin = Skin.Metal),
     NeonCity(neonColorScheme, title = "Neon City", skin = Skin.Neon),
+    Arcade(arcadeColorScheme, skin = Skin.Arcade),
     Inverted(invertedColorScheme),
     Blue(tintedScheme(hue = 215f, accent = AppColours.AccentBlue)),
     Purple(tintedScheme(hue = 265f, accent = AppColours.AccentPurple)),

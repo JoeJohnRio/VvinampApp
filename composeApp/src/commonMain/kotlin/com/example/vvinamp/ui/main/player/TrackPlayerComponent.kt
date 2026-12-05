@@ -1,4 +1,6 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.ui.theme.LocalAppColorTheme
+import com.example.vvinamp.ui.theme.Skin
 import com.example.vvinamp.ui.theme.SkinButton
 import com.example.vvinamp.ui.theme.isSkinned
 import vvinampapp.composeapp.generated.resources.*
@@ -34,6 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -214,12 +221,28 @@ private fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit) {
     val contentDescription = if (isPlaying) "Pause" else "Play"
     if (isSkinned) {
         SkinButton(onClick = onClick, modifier = Modifier.size(width = 80.dp, height = 48.dp)) {
-            Icon(
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary,
-                imageVector = icon,
-                contentDescription = contentDescription
-            )
+            if (LocalAppColorTheme.current.skin == Skin.Arcade && !isPlaying) {
+                // Sized in dp, so larger text settings don't push it out of the button. Screen readers just hear "Play".
+                val fontSize = with(LocalDensity.current) { 18.dp.toSp() }
+                Text(
+                    text = "PRESS\nSTART",
+                    modifier = Modifier.clearAndSetSemantics { this.contentDescription = contentDescription },
+                    style = TSLabelMediumWhite().copy(
+                        fontSize = fontSize,
+                        lineHeight = fontSize,
+                        fontWeight = FontWeight.Normal,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                )
+            } else {
+                Icon(
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                    imageVector = icon,
+                    contentDescription = contentDescription
+                )
+            }
         }
         return
     }

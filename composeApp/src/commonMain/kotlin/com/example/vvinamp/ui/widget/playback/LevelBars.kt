@@ -31,6 +31,7 @@ private val Skin.barPitch: Dp
     get() = when (this) {
         Skin.Metal -> 4.dp
         Skin.Neon -> 10.dp
+        Skin.Arcade -> 12.dp
     }
 
 /** Bars that follow the song. They stand still when nothing plays, and for people who turned animations off. */
@@ -66,6 +67,7 @@ fun LevelBars(isPlaying: Boolean, modifier: Modifier = Modifier) {
             when (skin) {
                 Skin.Metal -> drawMetalBars(meter)
                 Skin.Neon -> drawSkyline(meter)
+                Skin.Arcade -> drawBlocks(meter)
             }
         }
     }
@@ -124,6 +126,26 @@ private fun DrawScope.drawSkyline(meter: LevelMeter) {
                     window
                 )
             }
+        }
+    }
+}
+
+// Thick blocks in three flat colours. The bottom row stays lit, so the bars are still there when nothing plays.
+private fun DrawScope.drawBlocks(meter: LevelMeter) {
+    val gap = 2.dp.toPx()
+    val rows = (size.height / 7.dp.toPx()).toInt().coerceAtLeast(3)
+    val block = Size(size.width / meter.count - gap, size.height / rows - gap)
+    repeat(meter.count) { bar ->
+        repeat(ceil(meter.levels[bar] * rows).toInt().coerceAtLeast(1)) { row ->
+            drawRect(
+                color = when {
+                    row >= rows * 0.75f -> AppColours.ArcadeRed
+                    row >= rows * 0.4f -> AppColours.ArcadeYellow
+                    else -> AppColours.ArcadeBlue
+                },
+                topLeft = Offset(bar * (block.width + gap), size.height - (row + 1) * (block.height + gap) + gap),
+                size = block
+            )
         }
     }
 }

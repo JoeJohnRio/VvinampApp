@@ -44,8 +44,12 @@ import coil3.compose.rememberAsyncImagePainter
 import com.example.domain.entity.artist.ArtistProfileDomain
 import com.example.domain.entity.artist.artistProfileDummy
 
+import com.example.vvinamp.ui.theme.LocalAppColorTheme
+import com.example.vvinamp.ui.theme.Skin
 import com.example.vvinamp.ui.theme.TSDisplayMediumWhite
+import com.example.vvinamp.ui.theme.displayText
 import com.example.vvinamp.ui.widget.ButtonVariableOutlined
+import com.example.vvinamp.util.addCommas
 import com.example.vvinamp.util.toCompactLabel
 import com.example.vvinamp.util.preview.PreviewTheme
 import com.example.vvinamp.util.preview.previewSafePainter
@@ -70,10 +74,20 @@ fun ArtistActionsRow(
                 top = 16.dp,
             )
     ) {
+        // The import script fills monthlyListeners with the all-time plays of the artist's songs.
+        val plays = artistProfile.monthlyListeners
+        val isArcade = LocalAppColorTheme.current.skin == Skin.Arcade
+        if (isArcade) {
+            // Like a score, with every digit.
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = plays.addCommas(),
+                style = TSDisplayMediumWhite().copy(fontSize = 40.sp, color = displayText)
+            )
+        }
         Text(
-            modifier = Modifier.padding(vertical = 8.dp),
-            // The import script fills monthlyListeners with the all-time plays of the artist's songs.
-            text = "${artistProfile.monthlyListeners.toLong().toCompactLabel()} total plays",
+            modifier = Modifier.padding(bottom = 8.dp, top = if (isArcade) 0.dp else 8.dp),
+            text = if (isArcade) "total plays" else "${plays.toLong().toCompactLabel()} total plays",
             style = TSDisplayMediumWhite().copy(
                 fontSize = 12.sp
             )
