@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -107,17 +108,48 @@ private val invertedColorScheme = lightColorScheme(
     onErrorContainer = AppColours.onErrorContainer,
 )
 
+// A late-90s desktop music player. [AppColorTheme.isSkin] adds the square corners, metal edges and pixel font.
+private val skin98ColorScheme = vvinampDarkColorScheme.copy(
+    primary = AppColours.SkinDigits,
+    onPrimary = AppColours.SkinMetalDark,
+    surfaceTint = AppColours.SkinDigits,
+    // The slider's thumb.
+    tertiary = AppColours.SkinAmber,
+    inversePrimary = AppColours.SkinText,
+    onBackground = AppColours.SkinText,
+    background = AppColours.SkinMetal,
+    surface = AppColours.SkinMetal,
+    surfaceDim = AppColours.SkinMetalDark,
+    surfaceContainerLow = AppColours.SkinMetalLow,
+    surfaceContainer = AppColours.SkinMetalMid,
+    surfaceContainerHigh = AppColours.SkinMetalHigh,
+    // The song display.
+    surfaceContainerLowest = AppColours.SkinDisplay,
+    surfaceVariant = AppColours.SkinGroove,
+    secondary = AppColours.SkinButton,
+    secondaryContainer = AppColours.SkinButton,
+    surfaceBright = AppColours.SkinTextSoft,
+    onSurfaceVariant = AppColours.SkinTextSoft,
+    outline = AppColours.SkinTextMuted,
+    onSurface = AppColours.SkinTextMuted,
+    error = AppColours.SkinError,
+)
+
 private fun Color.inverted() = Color(1f - red, 1f - green, 1f - blue)
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
 
 // The name is what gets saved, so renaming one resets it to Green for people who picked it.
-enum class AppColorTheme(val colorScheme: ColorScheme) {
+// The pickers use this order: the default, then the themes that change the most.
+enum class AppColorTheme(val colorScheme: ColorScheme, private val title: String? = null, val isSkin: Boolean = false) {
     Green(vvinampDarkColorScheme),
+    Skin98(skin98ColorScheme, title = "Skin '98", isSkin = true),
+    Inverted(invertedColorScheme),
     Blue(tintedScheme(hue = 215f, accent = AppColours.AccentBlue)),
     Purple(tintedScheme(hue = 265f, accent = AppColours.AccentPurple)),
-    Orange(tintedScheme(hue = 22f, accent = AppColours.AccentOrange)),
-    Inverted(invertedColorScheme);
+    Orange(tintedScheme(hue = 22f, accent = AppColours.AccentOrange));
+
+    val label: String get() = title ?: name
 
     val isLight: Boolean get() = colorScheme.isLight
 
@@ -131,12 +163,20 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val theme by themeSettings.theme.collectAsState()
+    AppTheme(theme, content)
+}
 
-    MaterialTheme(
-        colorScheme = theme.colorScheme,
-        typography = appTypography(theme.colorScheme),
-        content = content
-    )
+/** One given theme, whatever is picked in the app. */
+@Composable
+fun AppTheme(theme: AppColorTheme, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalAppColorTheme provides theme) {
+        MaterialTheme(
+            colorScheme = theme.colorScheme,
+            shapes = if (theme.isSkin) SquareShapes else MaterialTheme.shapes,
+            typography = if (theme.isSkin) pixelTypography(theme.colorScheme) else appTypography(theme.colorScheme),
+            content = content
+        )
+    }
 }
 
 // A cover's colour as a background. It stays Unspecified until it's extracted, so the theme background shows until then.
@@ -144,7 +184,8 @@ fun AppTheme(
 @Composable
 @ReadOnlyComposable
 fun Color.orThemeBackground(): Color = when {
-    isUnspecified -> MaterialTheme.colorScheme.background
+    // A skin is one piece of metal, whatever is playing.
+    isUnspecified || isSkinned -> MaterialTheme.colorScheme.background
     MaterialTheme.colorScheme.isLight -> lerp(this, Color.White, 0.75f)
     else -> this
 }

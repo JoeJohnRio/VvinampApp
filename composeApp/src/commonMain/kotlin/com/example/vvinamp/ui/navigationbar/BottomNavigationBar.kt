@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.navigationbar
 
+import com.example.vvinamp.ui.theme.bevel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.offset
@@ -34,6 +35,7 @@ fun BottomNavigationBar(
         // fills the 4dp the bar is lifted by.
         modifier = modifier
             .background(MaterialTheme.colorScheme.surfaceDim)
+            .bevel()
             .offset(y = (-4).dp),
         windowInsets = WindowInsets(      // left, top, right, bottom
                 left = 0,

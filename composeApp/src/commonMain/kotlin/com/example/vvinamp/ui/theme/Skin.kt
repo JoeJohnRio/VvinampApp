@@ -1,0 +1,140 @@
+package com.example.vvinamp.ui.theme
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+// What a skin changes besides colours: corners and edges. Colour-only themes keep the round, flat look.
+
+val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.Green }
+
+val isSkinned: Boolean
+    @Composable @ReadOnlyComposable get() = LocalAppColorTheme.current.isSkin
+
+private val SquareCorner = RoundedCornerShape(0.dp)
+
+/** Use instead of RoundedCornerShape, so a skin can square the corner off. */
+@Composable
+@ReadOnlyComposable
+fun cornerShape(radius: Dp): CornerBasedShape = if (isSkinned) SquareCorner else RoundedCornerShape(radius)
+
+/** Use instead of CircleShape, for the same reason. */
+@Composable
+@ReadOnlyComposable
+fun roundShape(): CornerBasedShape = if (isSkinned) SquareCorner else CircleShape
+
+// Sheets, dialogs and cards take their corners from here.
+internal val SquareShapes = Shapes(SquareCorner, SquareCorner, SquareCorner, SquareCorner, SquareCorner)
+
+private val BevelWidth = 2.dp
+private val BevelLight = Color.White.copy(alpha = 0.28f)
+private val BevelDark = Color.Black.copy(alpha = 0.6f)
+
+/** On a skin, light and dark edges that make a panel stand out of the metal, or sink into it. Nothing on other themes. */
+@Composable
+@ReadOnlyComposable
+fun Modifier.bevel(raised: Boolean = true): Modifier = if (!isSkinned) this else drawWithContent {
+    drawContent()
+    val edge = BevelWidth.toPx()
+    val topLeft = if (raised) BevelLight else BevelDark
+    val bottomRight = if (raised) BevelDark else BevelLight
+    drawRect(topLeft, size = Size(size.width, edge))
+    drawRect(topLeft, topLeft = Offset(0f, edge), size = Size(edge, size.height - edge))
+    drawRect(bottomRight, topLeft = Offset(edge, size.height - edge), size = Size(size.width - edge, edge))
+    drawRect(bottomRight, topLeft = Offset(size.width - edge, edge), size = Size(edge, size.height - 2 * edge))
+}
+
+/**
+ * [bevel] for Material buttons under 48dp high. Those still reserve 48dp to tap, so an edge from a modifier would end up
+ * around the empty space. On wide buttons the corners come out slanted, so use [bevel] there. Null on other themes.
+ */
+@Composable
+@ReadOnlyComposable
+fun bevelBorder(): BorderStroke? = if (isSkinned) BorderStroke(BevelWidth, BevelBrush) else null
+
+// Light above the line from the bottom left to the top right corner, dark below it.
+private val BevelBrush = object : ShaderBrush() {
+    override fun createShader(size: Size): Shader {
+        val toEnd = 2 * size.width * size.height / (size.width * size.width + size.height * size.height)
+        return LinearGradientShader(
+            from = Offset.Zero,
+            to = Offset(size.height * toEnd, size.width * toEnd),
+            colors = listOf(BevelLight, BevelLight, BevelDark, BevelDark),
+            colorStops = listOf(0f, 0.5f, 0.5f, 1f)
+        )
+    }
+}
+
+/** On a skin, the ridges across an old window's title bar. Nothing on other themes. */
+@Composable
+@ReadOnlyComposable
+fun Modifier.titleBarRidges(): Modifier = if (!isSkinned) this else drawBehind {
+    val line = 1.dp.toPx()
+    val inset = 12.dp.toPx()
+    val ridges = 4
+    val step = 4.dp.toPx()
+    val top = (size.height - step * (ridges - 1)) / 2
+    repeat(ridges) { ridge ->
+        val y = top + ridge * step
+        drawRect(BevelLight, topLeft = Offset(inset, y - line), size = Size(size.width - 2 * inset, line))
+        drawRect(BevelDark, topLeft = Offset(inset, y), size = Size(size.width - 2 * inset, line))
+    }
+}
+
+/** A metal button that sinks while it's pressed, and stays down while [isOn]. */
+@Composable
+fun SkinButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isOn: Boolean = false,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isDown = isPressed || isOn
+    Box(
+        modifier = modifier
+            .background(
+                if (isDown) MaterialTheme.colorScheme.surfaceContainerLow
+                else MaterialTheme.colorScheme.secondary
+            )
+            .bevel(raised = !isDown)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(color = LocalContentColor.current),
+                role = Role.Button,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
+}

@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -125,10 +126,12 @@ private fun ThemePicker(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // A square swatch tells the skin apart from the colour themes.
+                val swatchShape = if (theme.isSkin) RectangleShape else CircleShape
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .background(theme.colorScheme.primary, CircleShape)
+                        .background(theme.colorScheme.primary, swatchShape)
                         // A white ring tells the light theme apart from the dark ones.
                         .then(
                             if (theme.isLight) Modifier.border(8.dp, theme.colorScheme.surfaceDim, CircleShape)
@@ -144,7 +147,7 @@ private fun ThemePicker(
                         )
                     }
                 }
-                Text(text = theme.name, style = TSLabelMediumWhite().copy(fontSize = 12.sp))
+                Text(text = theme.label, style = TSLabelMediumWhite().copy(fontSize = 12.sp))
             }
         }
     }

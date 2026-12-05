@@ -21,14 +21,17 @@ fun String?.orErrorNoText(): String {
 fun SpotifyMarquee(
     text: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = TextStyle.Default
+    style: TextStyle = TextStyle.Default,
+    fadeEdges: Boolean = true
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // Needed so we can mask alpha without messing siblings
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-            .fadingEdge() // custom modifier below
+            .then(
+                // The layer is needed so we can mask alpha without messing siblings
+                if (fadeEdges) Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).fadingEdge()
+                else Modifier
+            )
     ) {
         Text(
             text = text,

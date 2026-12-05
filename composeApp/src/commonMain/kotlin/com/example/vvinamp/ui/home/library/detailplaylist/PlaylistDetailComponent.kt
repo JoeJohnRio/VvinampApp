@@ -1,7 +1,10 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.roundShape
 import vvinampapp.composeapp.generated.resources.*
 
 import com.example.vvinamp.util.KmpLogger
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
@@ -71,7 +73,7 @@ fun PlaylistDetailComponent(
         Box(
             modifier = Modifier
                 .size(PlaylistNoPhotoSize)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(cornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .clickable(enabled = isCreator, onClickLabel = "Edit details", onClick = onClickEditDetails),
             contentAlignment = Alignment.Center
@@ -156,7 +158,9 @@ fun PlaylistEmptyActions(
         Button(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .height(48.dp),
+                .height(48.dp)
+                .bevel(),
+            shape = roundShape(),
             onClick = onClickAdd,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.onBackground,

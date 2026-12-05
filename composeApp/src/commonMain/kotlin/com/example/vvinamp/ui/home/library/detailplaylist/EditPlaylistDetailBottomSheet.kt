@@ -3,6 +3,7 @@ import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import com.example.vvinamp.util.rememberImagePickerLauncher
 import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -160,7 +160,7 @@ fun EditPlaylistDetailBottomSheet(
                             .align(Alignment.BottomEnd)
                             .padding(4.dp)
                             .size(32.dp)
-                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                            .background(Color.Black.copy(alpha = 0.5f), roundShape())
                             .clickable(enabled = !uiState.isSaving, onClickLabel = "Change cover") {
                                 launcher.launch()
                             },

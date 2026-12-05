@@ -1,6 +1,7 @@
 package com.example.vvinamp.ui.home.artist
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +60,7 @@ fun ArtistAbout(artistProfile: ArtistProfileDomain = artistProfileDummy) {
         ) {
             Image(
                 modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(cornerShape(4.dp))
                     .aspectRatio(1f)
                     .verticalGradientEdge(MaterialTheme.colorScheme.background),
                 painter = rememberAsyncImagePainter(

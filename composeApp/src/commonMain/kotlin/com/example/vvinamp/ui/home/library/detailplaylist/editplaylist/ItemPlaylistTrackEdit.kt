@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.home.library.detailplaylist.editplaylist
 import com.example.vvinamp.util.takesMouseDrag
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,7 +50,7 @@ fun LazyItemScope.ItemPlaylistTrackEdit(
             // Solid, so the rows a song is dragged over don't show through it.
             .background(
                 color = if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.background,
-                shape = RoundedCornerShape(8.dp)
+                shape = cornerShape(8.dp)
             )
             .clickable {
                 onEvent(

@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.navigationbar
 
+import androidx.compose.material3.MaterialTheme
+import com.example.vvinamp.ui.theme.isSkinned
 import com.example.vvinamp.ui.home.artist.FollowViewModel
 import org.koin.compose.koinInject
 import com.example.vvinamp.util.trackVisit
@@ -156,7 +158,7 @@ fun MainScreenContainer(
                         isTileClosed = playbackUiState.isPlaying
                         playbackViewModel.onEvent(PlaybackUiEvent.TogglePlayback)
                     },
-                    backgroundColor = playbackUiState.dominantColor.orThemeBackground(),
+                    backgroundColor = if (isSkinned) MaterialTheme.colorScheme.surfaceContainerHigh else playbackUiState.dominantColor.orThemeBackground(),
                     isPlaying = playbackUiState.isPlaying,
                     onClickAdd = { addToPlaylistViewModel.open(it) },
                     onClickTrack = {

@@ -1,11 +1,11 @@
 package com.example.vvinamp.ui.home.library.widget.image
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,7 +19,7 @@ fun PlaylistCover(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(cornerShape(4.dp))
     ) {
         if (coverImage.isNotEmpty()) {
             CoverImage(model = coverImage, modifier = Modifier.fillMaxSize())

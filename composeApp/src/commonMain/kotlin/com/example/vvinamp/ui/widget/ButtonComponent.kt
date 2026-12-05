@@ -1,6 +1,9 @@
 package com.example.vvinamp.ui.widget
+import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.bevelBorder
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -75,12 +77,13 @@ fun ButtonSolid(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .height(50.dp),
+            .height(50.dp)
+            .bevel(),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor
         ),
-        shape = RoundedCornerShape(25.dp),
+        shape = cornerShape(25.dp),
         contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         Box(
@@ -135,12 +138,13 @@ fun ButtonSolidCloseIconAndText(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .height(50.dp),
+            .height(50.dp)
+            .bevel(),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor
         ),
-        shape = RoundedCornerShape(25.dp),
+        shape = cornerShape(25.dp),
         contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         Row(
@@ -196,7 +200,8 @@ fun ButtonBlackSmallIcon(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             disabledContainerColor = disabledContainerColor
         ),
-        shape = RoundedCornerShape(25.dp),
+        shape = cornerShape(25.dp),
+        border = bevelBorder(),
         contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
         val iconModifier = Modifier.size(24.dp)
@@ -249,7 +254,8 @@ fun ButtonVariableSizeSolid(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor
         ),
-        shape = RoundedCornerShape(25.dp),
+        shape = cornerShape(25.dp),
+        border = bevelBorder(),
         contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         Box(
@@ -283,9 +289,10 @@ fun ButtonOutlined(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier
-            .height(50.dp),
+            .height(50.dp)
+            .bevel(),
         enabled = enabled,
-        shape = RoundedCornerShape(25.dp),
+        shape = cornerShape(25.dp),
         border = BorderStroke(1.dp, outlineColor),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = containerColor
@@ -332,7 +339,7 @@ fun ButtonVariableOutlined(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(25.dp),
+    shape: Shape = cornerShape(25.dp),
     outlineColor: Color = MaterialTheme.colorScheme.outline,
     textStyle: TextStyle = TSBodyMediumWhite(),
     containerColor: Color = MaterialTheme.colorScheme.onPrimary,
@@ -345,7 +352,7 @@ fun ButtonVariableOutlined(
             .height(buttonHeight),
         enabled = enabled,
         shape = shape,
-        border = BorderStroke(1.dp, outlineColor),
+        border = bevelBorder() ?: BorderStroke(1.dp, outlineColor),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = containerColor
         ),
@@ -525,7 +532,7 @@ private fun ButtonsPreview() {
                 text = "Follow",
                 buttonHeight = 45.dp,
                 contentPadding = PaddingValues(horizontal = 15.dp),
-                shape = RoundedCornerShape(4.dp),
+                shape = cornerShape(4.dp),
                 textStyle = TSBodyMediumWhite().copy(
                     color = MaterialTheme.colorScheme.inversePrimary,
                     fontWeight = FontWeight.Bold

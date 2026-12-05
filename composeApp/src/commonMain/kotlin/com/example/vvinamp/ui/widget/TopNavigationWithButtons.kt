@@ -1,6 +1,7 @@
 package com.example.vvinamp.ui.widget
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
@@ -48,7 +48,7 @@ fun TopNavigationWithButtons(
         ) {
             Image(
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(roundShape())
                     .size(32.dp),
                 painter = rememberAsyncImagePainter(
                     model = "https://avatars.githubusercontent.com/u/42718154?v=4",

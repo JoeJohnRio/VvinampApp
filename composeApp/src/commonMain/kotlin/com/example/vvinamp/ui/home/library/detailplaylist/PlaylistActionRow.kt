@@ -1,7 +1,9 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
+import com.example.vvinamp.ui.theme.bevel
 import vvinampapp.composeapp.generated.resources.*
 
 import com.example.vvinamp.util.KmpLogger
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Add
@@ -108,10 +109,10 @@ fun PlaylistActionTopRow(
             onClick = {
                 onEvent(PlaylistUiEvent.onClickPlayAll(uiState.playlist?.id.orEmpty()))
             },
-            shape = CircleShape,
+            shape = roundShape(),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(56.dp).bevel()
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,

@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import com.example.vvinamp.ui.theme.TSLabelMediumWhite
 import kotlinx.browser.window
 import org.w3c.dom.HTMLAudioElement
@@ -52,7 +52,8 @@ fun Double.formatAsTime(): String {
 actual fun CustomPositionText(
     player: Any?,
     dragProgress: Float?,
-    color: Color
+    color: Color,
+    fontSize: TextUnit
 ) {
     val audio = player as? HTMLAudioElement ?: return
     val position = rememberAudioPosition(audio)
@@ -62,14 +63,15 @@ actual fun CustomPositionText(
     Text(
         text = (dragProgress?.let { it * duration } ?: position).formatAsTime(),
         color = finalColor,
-        style = TSLabelMediumWhite().copy(fontSize = 12.sp)
+        style = TSLabelMediumWhite().copy(fontSize = fontSize)
     )
 }
 
 @Composable
 actual fun CustomDurationText(
     player: Any?,
-    color: Color
+    color: Color,
+    fontSize: TextUnit
 ) {
     val audio = player as? HTMLAudioElement ?: return
     val duration = rememberAudioDuration(audio)
@@ -78,7 +80,7 @@ actual fun CustomDurationText(
     Text(
         text = duration.formatAsTime(),
         color = finalColor,
-        style = TSLabelMediumWhite().copy(fontSize = 12.sp)
+        style = TSLabelMediumWhite().copy(fontSize = fontSize)
     )
 }
 

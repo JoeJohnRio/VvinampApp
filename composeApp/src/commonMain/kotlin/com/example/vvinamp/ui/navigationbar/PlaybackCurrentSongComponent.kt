@@ -1,6 +1,9 @@
 package com.example.vvinamp.ui.navigationbar
+import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.isSkinned
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Pause
@@ -60,8 +62,9 @@ fun PlaybackCurrentSongComponent(
             .fillMaxWidth()
             .background(
                 color = backgroundColor,
-                shape = RoundedCornerShape(4.dp)
+                shape = cornerShape(4.dp)
             )
+            .bevel()
             .clickable {
                 onClickTrack(currentlyPlaying)
             }
@@ -71,7 +74,7 @@ fun PlaybackCurrentSongComponent(
         Image(
             modifier = Modifier
                 .size(38.dp)
-                .clip(RoundedCornerShape(4.dp)),
+                .clip(cornerShape(4.dp)),
             painter = rememberAsyncImagePainter(
                 model = currentlyPlaying.albumCoverUrl,
                 placeholder = previewSafePainter(Res.drawable.bg_image),
@@ -83,14 +86,25 @@ fun PlaybackCurrentSongComponent(
         Spacer(Modifier.width(8.dp))
 
         Column(
-            modifier = Modifier.weight(1f)
+            // On a skin the song shows on a small version of the player's display.
+            modifier = Modifier
+                .weight(1f)
+                .then(
+                    if (isSkinned) {
+                        Modifier
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                            .bevel(raised = false)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    } else Modifier
+                )
         ) {
             SpotifyMarquee(
                 text = currentlyPlaying.title,
                 style = TSDisplayMediumWhite().copy(
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.inversePrimary
-                )
+                    color = if (isSkinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.inversePrimary
+                ),
+                fadeEdges = !isSkinned
             )
 
             Spacer(Modifier.height(4.dp))

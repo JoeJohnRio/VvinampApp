@@ -2,8 +2,8 @@ package com.example.vvinamp.ui.home.library
 import vvinampapp.composeapp.generated.resources.bg_image
 import vvinampapp.composeapp.generated.resources.Res
 import com.example.vvinamp.util.preview.previewSafePainter
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -111,7 +111,7 @@ fun LibraryArtistItem(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(PaddingSizeUtil.LibraryItemSize)
-                .clip(CircleShape)
+                .clip(roundShape())
         )
 
         Spacer(Modifier.width(12.dp))

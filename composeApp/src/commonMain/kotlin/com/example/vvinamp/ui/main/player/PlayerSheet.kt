@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.util.showToast
 import com.example.vvinamp.util.shareTarget
 import com.example.vvinamp.util.share
@@ -6,6 +7,7 @@ import com.example.vvinamp.ui.theme.orThemeBackground
 import vvinampapp.composeapp.generated.resources.*
 
 import com.example.vvinamp.util.BackHandler
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -308,7 +309,7 @@ fun PlayerSheet(
                 orientation = Orientation.Vertical,
                 enabled = !usingMouse
             )
-            .clip(RoundedCornerShape(32.dp))
+            .clip(cornerShape(32.dp))
     ) {
         PlayerSheetContent(
             uiState = playbackUiState,
@@ -391,7 +392,8 @@ fun PlayerSheetContent(
                 modifier = Modifier
                     .size(coverSize)
                     .onGloballyPositioned { onCoverPositioned(Rect(it.positionInRoot(), it.size.toSize())) }
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(cornerShape(8.dp))
+                    .bevel(raised = false)
             )
         }
 

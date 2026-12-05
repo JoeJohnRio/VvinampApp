@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import com.example.vvinamp.ui.theme.TSLabelMediumWhite
 
 @Composable
@@ -78,7 +78,8 @@ fun Long.formatAsTime(): String {
 actual fun CustomPositionText(
     player: Any?,
     dragProgress: Float?,
-    color: Color
+    color: Color,
+    fontSize: TextUnit
 ) {
     val realPlayer = player as? Player ?: return
     val position = rememberPlayerPosition(realPlayer)
@@ -90,7 +91,7 @@ actual fun CustomPositionText(
         text = (dragProgress?.let { (it * duration).toLong() } ?: position).formatAsTime(),
         color = finalColor,
         style = TSLabelMediumWhite().copy(
-            fontSize = 12.sp
+            fontSize = fontSize
         )
     )
 }
@@ -98,7 +99,8 @@ actual fun CustomPositionText(
 @Composable
 actual fun CustomDurationText(
     player: Any?,
-    color: Color
+    color: Color,
+    fontSize: TextUnit
 ) {
     val realPlayer = player as? Player ?: return
     val duration = rememberPlayerDuration(realPlayer)
@@ -109,7 +111,7 @@ actual fun CustomDurationText(
         text = duration.formatAsTime(),
         color = finalColor,
         style = TSLabelMediumWhite().copy(
-            fontSize = 12.sp
+            fontSize = fontSize
         )
     )
 }

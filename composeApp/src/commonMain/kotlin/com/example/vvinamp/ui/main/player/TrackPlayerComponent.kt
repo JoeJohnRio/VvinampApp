@@ -1,4 +1,6 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.ui.theme.SkinButton
+import com.example.vvinamp.ui.theme.isSkinned
 import vvinampapp.composeapp.generated.resources.*
 
 import androidx.compose.foundation.clickable
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,48 +58,59 @@ fun TrackPlayerComponent(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column() {
-                Text(
-                    text = uiState.currentTrack?.title.orErrorNoText(),
-                    style = TSDisplayMediumWhite().copy(
-                        fontSize = 22.sp
-                    )
-                )
+        if (isSkinned) {
+            SkinDisplay(
+                uiState = uiState,
+                player = player,
+                onAddToPlaylistClicked = onAddToPlaylistClicked,
+                onOpenArtist = onOpenArtist
+            )
 
-                val artistId = uiState.currentTrack?.artistId
-                Text(
-                    modifier = if (artistId != null) Modifier.clickable { onOpenArtist(artistId) } else Modifier,
-                    text = uiState.currentTrack?.artistName.orErrorNoText(),
-                    style = TSLabelMediumWhite().copy(
-                        fontSize = 16.sp
-                    )
-                )
-            }
-
-            IconButton(
-                modifier = Modifier
-                    .size(32.dp),
-                onClick = onAddToPlaylistClicked
+            Spacer(modifier = Modifier.height(16.dp))
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    tint = MaterialTheme.colorScheme.inversePrimary,
-                    imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "Detail",
-                )
+                Column() {
+                    Text(
+                        text = uiState.currentTrack?.title.orErrorNoText(),
+                        style = TSDisplayMediumWhite().copy(
+                            fontSize = 22.sp
+                        )
+                    )
+
+                    val artistId = uiState.currentTrack?.artistId
+                    Text(
+                        modifier = if (artistId != null) Modifier.clickable { onOpenArtist(artistId) } else Modifier,
+                        text = uiState.currentTrack?.artistName.orErrorNoText(),
+                        style = TSLabelMediumWhite().copy(
+                            fontSize = 16.sp
+                        )
+                    )
+                }
+
+                IconButton(
+                    modifier = Modifier
+                        .size(32.dp),
+                    onClick = onAddToPlaylistClicked
+                ) {
+                    Icon(
+                        tint = MaterialTheme.colorScheme.inversePrimary,
+                        imageVector = Icons.Filled.AddCircle,
+                        contentDescription = "Detail",
+                    )
+                }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        // shortcut: embedded tracks use YouTube's own seek bar. Poll getCurrentTime to drive this slider instead.
-        if (uiState.youtubeEmbedId == null) {
-            PlayerProgressBar(player)
+            // shortcut: embedded tracks use YouTube's own seek bar. Poll getCurrentTime to drive this slider instead.
+            if (uiState.youtubeEmbedId == null) {
+                PlayerProgressBar(player)
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+            }
         }
 
         PlayerControls(
@@ -141,94 +155,95 @@ fun PlayerControls(uiState: PlaybackUiState, onEvent: (PlaybackUiEvent) -> Unit)
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(
-            modifier = Modifier
-                .size(32.dp),
-            onClick = {
-                onEvent(PlaybackUiEvent.ToggleShuffleClicked)
-            }
-        ) {
+        ControlButton(
+            icon = Icons.Default.Shuffle,
+            contentDescription = "Shuffle",
+            isOn = uiState.isShuffle,
+            onClick = { onEvent(PlaybackUiEvent.ToggleShuffleClicked) }
+        )
+        ControlButton(
+            icon = Icons.Default.SkipPrevious,
+            contentDescription = "Previous",
+            onClick = { onEvent(PlaybackUiEvent.SkipToPrevious) }
+        )
+        PlayPauseButton(
+            isPlaying = uiState.isPlaying,
+            onClick = { onEvent(PlaybackUiEvent.TogglePlayback) }
+        )
+        ControlButton(
+            icon = Icons.Default.SkipNext,
+            contentDescription = "Next",
+            onClick = { onEvent(PlaybackUiEvent.SkipToNext) }
+        )
+        ControlButton(
+            icon = Icons.Default.Repeat,
+            contentDescription = "Repeat",
+            isOn = uiState.isLooping,
+            onClick = { onEvent(PlaybackUiEvent.ToggleLoopClicked) }
+        )
+    }
+}
+
+/** [isOn] is for buttons that stay on, like shuffle; null for ones that just do something. */
+@Composable
+private fun ControlButton(
+    icon: ImageVector,
+    contentDescription: String,
+    isOn: Boolean? = null,
+    onClick: () -> Unit
+) {
+    val tint = when (isOn) {
+        null -> MaterialTheme.colorScheme.inversePrimary
+        true -> MaterialTheme.colorScheme.primary
+        false -> if (isSkinned) MaterialTheme.colorScheme.surfaceBright else MaterialTheme.colorScheme.outline
+    }
+    if (isSkinned) {
+        SkinButton(onClick = onClick, modifier = Modifier.size(width = 52.dp, height = 48.dp), isOn = isOn == true) {
+            Icon(tint = tint, imageVector = icon, contentDescription = contentDescription)
+        }
+    } else {
+        IconButton(modifier = Modifier.size(32.dp), onClick = onClick) {
+            Icon(tint = tint, imageVector = icon, contentDescription = contentDescription)
+        }
+    }
+}
+
+@Composable
+private fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit) {
+    val icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow
+    val contentDescription = if (isPlaying) "Pause" else "Play"
+    if (isSkinned) {
+        SkinButton(onClick = onClick, modifier = Modifier.size(width = 80.dp, height = 48.dp)) {
             Icon(
-                tint = if (uiState.isShuffle) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outline
-                },
-                imageVector = Icons.Default.Shuffle,
-                contentDescription = "Shuffle",
+                modifier = Modifier.size(32.dp),
+                tint = MaterialTheme.colorScheme.primary,
+                imageVector = icon,
+                contentDescription = contentDescription
             )
         }
+        return
+    }
 
-        IconButton(
-            modifier = Modifier
-                .size(32.dp),
-            onClick = {
-                onEvent(PlaybackUiEvent.SkipToPrevious)
+    val buttonColor = MaterialTheme.colorScheme.onBackground
+    IconButton(
+        modifier = Modifier
+            .graphicsLayer {
+                compositingStrategy = CompositingStrategy.Offscreen
             }
-        ) {
-            Icon(
-                tint = MaterialTheme.colorScheme.inversePrimary,
-                imageVector = Icons.Default.SkipPrevious,
-                contentDescription = "Previous",
-            )
-        }
-
-        val buttonColor = MaterialTheme.colorScheme.onBackground
-        IconButton(
+            .drawBehind {
+                drawCircle(buttonColor)
+            }
+            .size(64.dp),
+        onClick = onClick
+    ) {
+        Icon(
             modifier = Modifier
                 .graphicsLayer {
-                    compositingStrategy = CompositingStrategy.Offscreen
-                }
-                .drawBehind {
-                    drawCircle(buttonColor)
-                }
-                .size(64.dp),
-            onClick = {
-                onEvent(PlaybackUiEvent.TogglePlayback)
-            }
-        ) {
-            Icon(
-                modifier = Modifier
-                    .graphicsLayer {
-                        blendMode = BlendMode.DstOut
-                    },
-                tint = Color.Black,
-                imageVector = if (uiState.isPlaying) Icons.Default.Pause
-                    else Icons.Default.PlayArrow,
-                contentDescription = if (uiState.isPlaying) "Pause" else "Play",
-            )
-        }
-
-        IconButton(
-            modifier = Modifier
-                .size(32.dp),
-            onClick = {
-                onEvent(PlaybackUiEvent.SkipToNext)
-            }
-        ) {
-            Icon(
-                tint = MaterialTheme.colorScheme.inversePrimary,
-                imageVector = Icons.Default.SkipNext,
-                contentDescription = "Next",
-            )
-        }
-
-        IconButton(
-            modifier = Modifier
-                .size(32.dp),
-            onClick = {
-                onEvent(PlaybackUiEvent.ToggleLoopClicked)
-            }
-        ) {
-            Icon(
-                tint = if (uiState.isLooping) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outline
+                    blendMode = BlendMode.DstOut
                 },
-                imageVector = Icons.Default.Repeat,
-                contentDescription = "Repeat",
-            )
-        }
+            tint = Color.Black,
+            imageVector = icon,
+            contentDescription = contentDescription,
+        )
     }
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
@@ -177,7 +177,7 @@ private fun TopBarCircleButton(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .background(colorScheme.surfaceDim.copy(alpha = maxAlpha * circleAlpha), CircleShape),
+                .background(colorScheme.surfaceDim.copy(alpha = maxAlpha * circleAlpha), roundShape()),
             contentAlignment = Alignment.Center
         ) {
             Icon(imageVector = imageVector, contentDescription = contentDescription)

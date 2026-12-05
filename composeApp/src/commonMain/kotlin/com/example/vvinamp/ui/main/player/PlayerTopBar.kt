@@ -1,7 +1,11 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.ui.theme.isSkinned
+import com.example.vvinamp.ui.theme.titleBarRidges
 import vvinampapp.composeapp.generated.resources.*
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,14 +66,20 @@ fun PlayerTopBar(
             playingFrom == null && artistId != null -> { { onOpenArtist(artistId) } }
             else -> null
         }
+        // Keeps a skin's ridges from running through the text.
+        val titleModifier = if (isSkinned) {
+            Modifier.background(MaterialTheme.colorScheme.background).padding(horizontal = 8.dp)
+        } else Modifier
         Column(
             modifier = Modifier
                 .weight(1f)
-                .then(if (openTarget != null) Modifier.clickable(onClick = openTarget) else Modifier),
+                .then(if (openTarget != null) Modifier.clickable(onClick = openTarget) else Modifier)
+                .titleBarRidges(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = if (playingFrom != null) "PLAYING FROM ${playingFrom.label}" else "NOW PLAYING",
+                modifier = titleModifier,
                 style = TSLabelMediumWhite().copy(
                     fontSize = 12.sp
                 )
@@ -77,6 +87,7 @@ fun PlayerTopBar(
 
             Text(
                 text = playingFrom?.name ?: uiState.currentTrack?.artistName.orErrorNoText(),
+                modifier = titleModifier,
                 style = TSDisplayMediumWhite().copy(
                     fontSize = 12.sp
                 )

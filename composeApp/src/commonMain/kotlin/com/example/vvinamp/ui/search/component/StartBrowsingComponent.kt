@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.search.component
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.clickable
 import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -114,7 +114,7 @@ fun FlowRowScope.CategoryCard(
         modifier = modifier
             .weight(1f)
             .height(80.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(cornerShape(6.dp))
             // shortcut: browsing by category isn't built yet.
             .clickable { showToast("Coming soon") },
         colors = CardDefaults.cardColors(containerColor = backgroundColor)
@@ -152,7 +152,7 @@ fun FlowRowScope.CategoryCard(
                         rotationZ = 25f // The tilt effect
                         shadowElevation = 8.dp.toPx() // Optional: adds depth
                     }
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(cornerShape(6.dp))
             )
         }
     }

@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import com.example.domain.entity.user.User
 import com.example.vvinamp.navigation.router.AuthRouter
 import com.example.vvinamp.ui.auth.viewmodel.AuthViewModel
-import com.example.vvinamp.ui.theme.circularStdFontFamily
 import com.example.vvinamp.ui.widget.ButtonOutlined
 import com.example.vvinamp.ui.widget.ButtonSolid
 import com.example.vvinamp.ui.widget.SnackbarStyledHost
@@ -171,7 +170,7 @@ fun ImageTextRegister(
         Text(
             modifier = Modifier.padding(top = 16.dp),
             text = titleText,
-            fontFamily = circularStdFontFamily(),
+            fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Normal,

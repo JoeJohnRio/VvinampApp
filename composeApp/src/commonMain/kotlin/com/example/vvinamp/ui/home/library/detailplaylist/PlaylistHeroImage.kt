@@ -1,13 +1,13 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +53,7 @@ fun PlaylistHeroImage(
                     scaleX = 1f - (progress * 0.2f)
                     scaleY = 1f - (progress * 0.2f)
                 }
-                .clip(RoundedCornerShape(8.dp))
+                .clip(cornerShape(8.dp))
         )
     }
 }

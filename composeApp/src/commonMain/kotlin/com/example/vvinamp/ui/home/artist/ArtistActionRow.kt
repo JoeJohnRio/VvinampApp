@@ -1,4 +1,7 @@
 package com.example.vvinamp.ui.home.artist
+import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.cornerShape
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.material.icons.filled.Share
 import com.example.vvinamp.util.share
 import com.example.vvinamp.util.ShareTarget
@@ -18,8 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
@@ -92,7 +93,7 @@ fun ArtistActionsRow(
                 onClick = onFollowClick,
                 buttonHeight = 30.dp,
                 contentPadding = PaddingValues(horizontal = 12.dp),
-                shape = RoundedCornerShape(4.dp),
+                shape = cornerShape(4.dp),
                 textStyle = MaterialTheme.typography.labelLarge.copy(
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.inversePrimary,
@@ -126,10 +127,10 @@ fun ArtistActionsRow(
 
             FloatingActionButton(
                 onClick = onPlayClick,
-                shape = CircleShape,
+                shape = roundShape(),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(56.dp).bevel()
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
@@ -150,7 +151,7 @@ fun VerticalVideoFeedPreview(imageUrl: String) {
             .border(
                 width = 2.dp,
                 color = MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(8.dp)
+                shape = cornerShape(8.dp)
             )
     ) {
         AsyncImage(
@@ -161,7 +162,7 @@ fun VerticalVideoFeedPreview(imageUrl: String) {
             modifier = Modifier
                 .fillMaxSize()
                 .clip(
-                    shape = RoundedCornerShape(8.dp)
+                    shape = cornerShape(8.dp)
                 )
         )
     }

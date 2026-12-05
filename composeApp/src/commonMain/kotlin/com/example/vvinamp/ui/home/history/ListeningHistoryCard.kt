@@ -1,5 +1,7 @@
 package com.example.vvinamp.ui.home.history
 
+import com.example.vvinamp.ui.theme.bevel
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -39,10 +40,10 @@ fun ListeningHistoryCard(
     onEvent: (HomeUiEvent) -> Unit
 ) {
     Card(
-        modifier = modifier.clickable {
+        modifier = modifier.bevel().clickable {
             onEvent(HomeUiEvent.OnHistoryClicked(history))
         },
-        shape = RoundedCornerShape(4.dp),
+        shape = cornerShape(4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Row(
@@ -78,7 +79,7 @@ fun ListeningHistoryCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp)),
+                            .clip(cornerShape(2.dp)),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }

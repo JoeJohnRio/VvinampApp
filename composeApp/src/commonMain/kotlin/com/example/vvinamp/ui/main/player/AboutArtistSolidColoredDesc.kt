@@ -1,4 +1,5 @@
 package com.example.vvinamp.ui.main.player
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.clickable
 import vvinampapp.composeapp.generated.resources.*
 
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +71,7 @@ fun AboutArtistSolidColoredDesc(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(cornerShape(8.dp))
             .then(if (artistId != null) Modifier.clickable { onOpenArtist(artistId) } else Modifier)
     ) {
         ImageAboutArtist(

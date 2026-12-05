@@ -1,7 +1,9 @@
 package com.example.vvinamp.ui.home.album
+import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.util.showToast
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.ArrowCircleDown
@@ -74,7 +75,7 @@ fun AlbumDetailComponent(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(20.dp)
-                    .clip(CircleShape)
+                    .clip(roundShape())
             )
 
             Spacer(Modifier.width(8.dp))
@@ -153,10 +154,10 @@ fun AlbumDetailComponent(
 
             FloatingActionButton(
                 onClick = onPlayClick,
-                shape = CircleShape,
+                shape = roundShape(),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(56.dp).bevel()
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,

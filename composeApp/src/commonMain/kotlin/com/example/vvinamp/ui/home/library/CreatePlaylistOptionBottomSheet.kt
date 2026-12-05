@@ -2,6 +2,7 @@ package com.example.vvinamp.ui.home.library
 import com.example.vvinamp.ui.main.player.KeepYoutubeTileClear
 import vvinampapp.composeapp.generated.resources.*
 
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -111,7 +111,7 @@ fun ActionMenuItem(
                 .size(64.dp)
                 .background(
                     color = MaterialTheme.colorScheme.secondary,
-                    shape = CircleShape
+                    shape = roundShape()
                 )
         ) {
             val iconModifier = Modifier

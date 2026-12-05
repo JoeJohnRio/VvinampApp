@@ -1,6 +1,10 @@
 package com.example.vvinamp.ui.home
 
+import com.example.vvinamp.ui.theme.bevel
 import com.example.vvinamp.ui.main.playback.PlayingFrom
+import androidx.compose.ui.graphics.Shape
+import com.example.vvinamp.ui.theme.cornerShape
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -333,7 +335,7 @@ private fun RecommendedTrackCard(
         Box(
             modifier = Modifier
                 .size(140.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(cornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             AsyncImage(
@@ -347,8 +349,9 @@ private fun RecommendedTrackCard(
                     .align(Alignment.BottomEnd)
                     .padding(8.dp)
                     .size(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .clip(roundShape())
+                    .background(MaterialTheme.colorScheme.primary)
+                    .bevel(),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -393,7 +396,7 @@ private fun FeaturedPlaylistCard(
             covers = playlist.albumCovers,
             modifier = Modifier
                 .size(140.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(cornerShape(8.dp))
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -422,8 +425,9 @@ private fun YouTubeStreamBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .bevel()
             .clickable(onClick = onSearchClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = cornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
@@ -437,7 +441,7 @@ private fun YouTubeStreamBanner(
             Box(
                 modifier = Modifier
                     .size(46.dp)
-                    .clip(CircleShape)
+                    .clip(roundShape())
                     .background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center
             ) {
@@ -486,7 +490,7 @@ private fun HomeTrackRow(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(cornerShape(6.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         )
         Spacer(Modifier.width(12.dp))
@@ -533,7 +537,7 @@ private fun formatDuration(seconds: Int): String {
 // Loading placeholders, shaped like the cards they stand in for so the page keeps its layout.
 
 @Composable
-private fun PlaceholderBlock(modifier: Modifier, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) {
+private fun PlaceholderBlock(modifier: Modifier, shape: Shape = cornerShape(4.dp)) {
     Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
 }
 
@@ -575,7 +579,7 @@ private fun RecommendedPlaceholder() {
         ) {
             repeat(3) {
                 Column(modifier = Modifier.width(140.dp)) {
-                    PlaceholderBlock(Modifier.size(140.dp), RoundedCornerShape(8.dp))
+                    PlaceholderBlock(Modifier.size(140.dp), cornerShape(8.dp))
                     Spacer(Modifier.height(8.dp))
                     PlaceholderBlock(Modifier.width(100.dp).height(12.dp))
                     Spacer(Modifier.height(6.dp))
@@ -596,7 +600,7 @@ private fun MoreToExplorePlaceholder() {
                 modifier = Modifier.fillMaxWidth().height(56.dp).padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PlaceholderBlock(Modifier.size(44.dp), RoundedCornerShape(6.dp))
+                PlaceholderBlock(Modifier.size(44.dp), cornerShape(6.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
                     PlaceholderBlock(Modifier.width(140.dp).height(12.dp))

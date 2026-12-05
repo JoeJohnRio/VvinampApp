@@ -1,8 +1,8 @@
 package com.example.vvinamp.ui.home.library.detailplaylist
 
+import com.example.vvinamp.ui.theme.cornerShape
+import com.example.vvinamp.ui.theme.roundShape
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +21,7 @@ fun TrackPlaceholder(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(4.dp)) // or CircleShape if rounded
+                .clip(cornerShape(4.dp)) // or roundShape() if rounded
                 .shimmerEffect()
         )
 
@@ -36,7 +36,7 @@ fun TrackPlaceholder(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth(0.7f) // Occupies 70% of available width
                     .height(16.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(cornerShape(4.dp))
                     .shimmerEffect()
             )
 
@@ -47,7 +47,7 @@ fun TrackPlaceholder(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth(0.4f) // Occupies 40% of available width
                     .height(12.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(cornerShape(4.dp))
                     .shimmerEffect()
             )
         }
@@ -58,7 +58,7 @@ fun TrackPlaceholder(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(24.dp)
-                .clip(CircleShape)
+                .clip(roundShape())
                 .shimmerEffect()
         )
     }

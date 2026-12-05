@@ -1,5 +1,6 @@
 package com.example.vvinamp.ui.widget.playback
 
+import com.example.vvinamp.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +42,7 @@ fun DownloadProgressDialog(
         Box(
             modifier = Modifier
                 .width(280.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(cornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(24.dp),
             contentAlignment = Alignment.Center
