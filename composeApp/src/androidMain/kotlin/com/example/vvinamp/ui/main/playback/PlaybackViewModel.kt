@@ -250,7 +250,8 @@ constructor(
     private fun startPlayback(info: PlaybackInfoDomain) {
         val youtubeId = info.youtubeId
         if (youtubeId != null) {
-            pause()
+            // Emptied rather than paused, so a restart doesn't resume the previous audio song under this one.
+            _mediaController.value?.run { stop(); clearMediaItems() }
             _uiState.update {
                 it.copy(
                     youtubeEmbedId = youtubeId,
