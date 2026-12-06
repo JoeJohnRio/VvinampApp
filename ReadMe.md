@@ -1,5 +1,7 @@
 # Vvinamp
 
+[![CI](https://github.com/JoeJohnRio/VvinampApp/actions/workflows/ci.yml/badge.svg)](https://github.com/JoeJohnRio/VvinampApp/actions/workflows/ci.yml)
+
 A music streaming app built with Kotlin Multiplatform and Compose Multiplatform. One shared Kotlin codebase runs as a native Android app and as a web app compiled to WebAssembly, backed by a Go GraphQL server.
 
 **Live web app:** [vvinamp.vercel.app](https://vvinamp.vercel.app)
@@ -89,6 +91,8 @@ ViewModel and logic tests live in `composeApp` (`commonTest`) and `domain`, writ
 
 Static analysis runs with Detekt (`detekt.gradle`).
 
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the tests and Detekt, then builds the Android and web apps, on every push to `main` and every pull request.
+
 ## Running it
 
 Requirements: JDK 17 or newer and Android Studio (or IntelliJ IDEA with the Android plugin).
@@ -118,4 +122,4 @@ Then open http://localhost:8080. The local build talks to the live backend, whos
 
 - Android and web are the working targets. The web version is deployed on Vercel.
 - The build also declares iOS targets (`iosArm64`, `iosSimulatorArm64`); the iOS app has not been released.
-- Planned: continuous integration on GitHub Actions, UI tests, and a Google Play release.
+- Planned: UI tests and a Google Play release.

@@ -37,7 +37,7 @@ jobs:
       # Detekt's HTML reports, downloadable from the run's page
       - name: Upload Detekt reports
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: detekt-reports
           path: "*/build/reports/detekt/detekt.html"
