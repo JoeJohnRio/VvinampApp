@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/JoeJohnRio/VvinampApp/actions/workflows/ci.yml/badge.svg)](https://github.com/JoeJohnRio/VvinampApp/actions/workflows/ci.yml)
 
-A music streaming app built with Kotlin Multiplatform and Compose Multiplatform. One shared Kotlin codebase runs as a native Android app and as a web app compiled to WebAssembly, backed by a Go GraphQL server.
+A music streaming app built with Kotlin Multiplatform and Compose Multiplatform. One shared Kotlin codebase runs as a native Android app and as a web app compiled to WebAssembly, backed by a Go GraphQL server ([vvinamp-backend](https://github.com/JoeJohnRio/vvinamp-backend)).
 
 **90-second demo** of the Android app, with the web app side by side:
 
@@ -42,7 +42,7 @@ graph TD
         GQL[":graphql\nSchema and generated Apollo types"]
     end
 
-    subgraph Backend["Backend (separate repository)"]
+    subgraph Backend["Backend (vvinamp-backend repository)"]
         GoAPI["Go GraphQL API (gqlgen)"]
         DB[("PostgreSQL catalog")]
         Cache[("Redis cache")]
