@@ -4,6 +4,10 @@ A music streaming app built with Kotlin Multiplatform and Compose Multiplatform.
 
 **Live web app:** [vvinamp.vercel.app](https://vvinamp.vercel.app)
 
+**90-second demo** of the Android app, with the web app side by side:
+
+https://github.com/user-attachments/assets/8449b1e9-6297-480b-98e7-e67c2cebb494
+
 Built with Kotlin 2.4, Compose Multiplatform 1.11, Koin, Apollo Kotlin 5 (GraphQL), Ktor, Room, Paging 3, Coil 3 and Media3 ExoPlayer.
 
 ## What it does
