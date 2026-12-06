@@ -1,0 +1,43 @@
+# Runs on GitHub's machines on every push to main and on every pull request.
+# Results: the Actions tab, and a ✓ or ✗ next to each commit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21 # same as jdk in gradle/libs.versions.toml
+
+      # Caches Gradle downloads between runs, so later runs are faster
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Unit tests
+        run: ./gradlew :domain:testAndroidHostTest :composeApp:testAndroidHostTest
+
+      # Reports issues but doesn't fail the run (ignoreFailures in detekt.gradle)
+      - name: Detekt
+        run: ./gradlew detekt
+
+      - name: Build the Android app
+        run: ./gradlew :presentation:assembleProdDebug
+
+      - name: Build the web app
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution
+
+      # Detekt's HTML reports, downloadable from the run's page
+      - name: Upload Detekt reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: detekt-reports
+          path: "*/build/reports/detekt/detekt.html"

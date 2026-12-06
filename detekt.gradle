@@ -6,6 +6,8 @@ detekt {
     ignoredBuildTypes = ["release"]
     ignoredFlavors = ["mock"]
     parallel = true
+    // Kotlin Multiplatform code lives in src/commonMain, src/androidMain and so on, not src/main
+    source.setFrom(files("src"))
     dependencies {
         detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.22.0")
     }
