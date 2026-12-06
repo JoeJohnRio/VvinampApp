@@ -14,7 +14,7 @@ Built with Kotlin 2.4, Compose Multiplatform 1.11, Koin, Apollo Kotlin 5 (GraphQ
 
 | App | Version | Released | Get it |
 | :--- | :--- | :--- | :--- |
-| Vvinamp for Android | 1.0.0 | Dec 6, 2026 | [vvinamp-1.0.0.apk](https://github.com/JoeJohnRio/VvinampApp/releases/download/v1.0.0/vvinamp-1.0.0.apk) |
+| Vvinamp for Android | ![Latest version](https://img.shields.io/github/v/release/JoeJohnRio/VvinampApp?label=) | ![Release date](https://img.shields.io/github/release-date/JoeJohnRio/VvinampApp?label=) | [vvinamp.apk](https://github.com/JoeJohnRio/VvinampApp/releases/latest/download/vvinamp.apk) |
 | Vvinamp for web | Newest build | Updated with each release | [vvinamp.vercel.app](https://vvinamp.vercel.app) |
 
 The Android app needs Android 8.0 or newer. It isn't on Google Play yet, so Android asks you to allow installs from your browser first. Both apps have a guest login, no sign-up needed. Every Android version is on the [Releases page](https://github.com/JoeJohnRio/VvinampApp/releases).
