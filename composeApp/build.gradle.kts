@@ -90,7 +90,6 @@ kotlin {
             // Network (Android-specific parts used in DI)
             implementation(libs.okhttp)
             implementation(libs.logging.interceptor)
-            implementation(libs.chucker.debug)
 
             // Image Loading
             implementation(libs.coil.network.okhttp)

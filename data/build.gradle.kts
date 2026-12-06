@@ -77,7 +77,7 @@ kotlin {
 //            implementation(libs.room.ktx)
             implementation(libs.okhttp)
             implementation(libs.logging.interceptor)
-            implementation(libs.chucker.debug)
+            compileOnly(libs.chucker.release) // the app module picks the real Chucker for debug, the no-op for release
             implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
