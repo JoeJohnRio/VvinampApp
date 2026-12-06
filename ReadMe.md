@@ -4,15 +4,20 @@
 
 A music streaming app built with Kotlin Multiplatform and Compose Multiplatform. One shared Kotlin codebase runs as a native Android app and as a web app compiled to WebAssembly, backed by a Go GraphQL server.
 
-**Live web app:** [vvinamp.vercel.app](https://vvinamp.vercel.app)
-
-**Android app:** [download the APK](https://github.com/JoeJohnRio/VvinampApp/releases/download/v1.0.0/vvinamp-1.0.0.apk) (version 1.0.0, Android 8.0 or newer). It isn't on Google Play yet, so Android asks you to allow installs from your browser first. Log in as a guest, no sign-up needed.
-
 **90-second demo** of the Android app, with the web app side by side:
 
 https://github.com/user-attachments/assets/8449b1e9-6297-480b-98e7-e67c2cebb494
 
 Built with Kotlin 2.4, Compose Multiplatform 1.11, Koin, Apollo Kotlin 5 (GraphQL), Ktor, Room, Paging 3, Coil 3 and Media3 ExoPlayer.
+
+## Releases
+
+| App | Version | Released | Get it |
+| :--- | :--- | :--- | :--- |
+| Vvinamp for Android | 1.0.0 | Dec 6, 2026 | [vvinamp-1.0.0.apk](https://github.com/JoeJohnRio/VvinampApp/releases/download/v1.0.0/vvinamp-1.0.0.apk) |
+| Vvinamp for web | Newest build | Updated with each release | [vvinamp.vercel.app](https://vvinamp.vercel.app) |
+
+The Android app needs Android 8.0 or newer. It isn't on Google Play yet, so Android asks you to allow installs from your browser first. Both apps have a guest login, no sign-up needed. Every Android version is on the [Releases page](https://github.com/JoeJohnRio/VvinampApp/releases).
 
 ## What it does
 
